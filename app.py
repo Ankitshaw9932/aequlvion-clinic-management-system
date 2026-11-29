@@ -23,9 +23,11 @@ def login_required(*allowed_roles):
         def decorated_function(*args, **kwargs):
             user = session.get('user')
             if not user:
-                return redirect(url_for('login'))
-            if allowed_roles and user['role'] not in allowed_roles:
-                return redirect(url_for('login'))
+                flash("Please log in or sign up with your credentials to access this portal.", "warning")
+                return redirect(url_for('login', next=request.path))
+            if allowed_roles and user.get('role') not in allowed_roles and user.get('role') != 'admin':
+                flash(f"Access denied. Required role: {', '.join(allowed_roles)}.", "danger")
+                return redirect(url_for('login', next=request.path))
             return f(*args, **kwargs)
         return decorated_function
     return decorator
@@ -97,6 +99,9 @@ def login():
                 'name': user['name'],
                 'doctor_id': user['doctor_id']
             }
+            next_url = request.args.get('next')
+            if next_url and next_url.startswith('/'):
+                return redirect(next_url)
             if user['role'] == 'doctor' and user['doctor_id']:
                 return redirect(url_for('doctor_desk', doctor_id=user['doctor_id']))
             elif user['role'] == 'receptionist':
@@ -109,8 +114,9 @@ def login():
 
 @app.route('/logout')
 def logout():
-    session.pop('user', None)
-    return redirect(url_for('home'))
+    session.clear()
+    flash("You have been signed out successfully. Please sign in to continue.", "info")
+    return redirect(url_for('login'))
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
@@ -428,15 +434,8 @@ def api_tv_status():
 
 @app.route('/pharmacy')
 @app.route('/pharmacy/')
+@login_required('pharmacist', 'admin')
 def pharmacy_portal():
-    if not session.get('user'):
-        session['user'] = {
-            'id': 5,
-            'username': 'pharmacy',
-            'role': 'pharmacist',
-            'name': 'Chief Pharmacist',
-            'doctor_id': None
-        }
     search = request.args.get('q', '').strip()
     category = request.args.get('category', '').strip()
 
@@ -803,14 +802,21 @@ def api_reschedule_self():
         f"💰 *Advance Carried Forward:* ₹{appt['advance_paid']:.2f} (Zero Extra Charge ✅)\n"
         f"💵 *Balance to Pay at Clinic:* ₹{appt['balance_due']:.2f}\n"
         f"⏳ *Valid Till:* {appt['valid_until']}\n\n"
-        f"👉 *New Pass Link:* http://127.0.0.1:5000/booking/{appointment_id}"
+        f"👉 *New Pass Link:* http://127.0.0.1:5000/booking/{appointment_id}\n\n"
+        f"📲 Aequlvion Clinic ke sath aapka slot secure hai. Koi bhi sawaal ke liye WhatsApp karen!"
     )
     send_whatsapp_notification(appt['patient_phone'], 'RESCHEDULE_CONFIRMATION', wa_msg, appointment_id=appointment_id)
 
     return jsonify({
         'success': True,
-        'message': f'Successfully rescheduled to {new_date} with Token #{new_token}!',
+        'message': f'✅ Slot successfully rescheduled to {new_date}! Token #{new_token} assigned.',
         'new_token': new_token,
+        'patient_phone': appt['patient_phone'],
+        'patient_name': appt['patient_name'],
+        'doctor_name': appt['doctor_name'],
+        'new_date': new_date,
+        'new_time': new_time,
+        'whatsapp_msg': wa_msg,
         'redirect_url': f'/booking/{appointment_id}'
     })
 
@@ -903,15 +909,8 @@ def api_whatsapp_bot_reply():
 
 @app.route('/reception')
 @app.route('/reception/')
+@login_required('receptionist', 'admin')
 def reception_desk():
-    if not session.get('user'):
-        session['user'] = {
-            'id': 2,
-            'username': 'reception',
-            'role': 'receptionist',
-            'name': 'Front Desk Receptionist',
-            'doctor_id': None
-        }
     check_expired_appointments()
     search_query = request.args.get('q', '').strip()
     selected_date = request.args.get('date', date.today().strftime('%Y-%m-%d'))
@@ -1055,12 +1054,19 @@ def api_reschedule(appointment_id):
         f"🎫 *New Token Number:* #{new_token:02d}\n"
         f"👨‍⚕️ *Doctor:* {appt['doctor_name']} ({appt['specialization']})\n"
         f"📅 *New Date & Slot:* {new_date} at {new_time}\n"
-        f"💰 *Advance Carried Forward:* ₹{appt['advance_paid']:.2f}\n"
-        f"👉 *New Pass Link:* http://127.0.0.1:5000/booking/{appointment_id}"
+        f"💰 *Advance Carried Forward:* ₹{appt['advance_paid']:.2f} (Zero Extra Charge ✅)\n"
+        f"💵 *Balance Due at Clinic:* ₹{appt['balance_due']:.2f}\n"
+        f"👉 *New Pass Link:* http://127.0.0.1:5000/booking/{appointment_id}\n\n"
+        f"📲 Koi sawaal? WhatsApp pe humse baat karein!"
     )
     send_whatsapp_notification(appt['patient_phone'], 'RESCHEDULE_CONFIRMATION', wa_msg, appointment_id=appointment_id)
 
-    return jsonify({'success': True, 'message': f'Appointment rescheduled to {new_date} with Token #{new_token}'})
+    return jsonify({
+        'success': True,
+        'message': f'✅ Appointment rescheduled to {new_date} with Token #{new_token}',
+        'patient_phone': appt['patient_phone'],
+        'whatsapp_sent': True
+    })
 
 # ----------------- DOCTOR PORTAL & EMR ----------------- #
 
@@ -1068,7 +1074,11 @@ def api_reschedule(appointment_id):
 @app.route('/doctor/')
 @app.route('/doctor-desk')
 @app.route('/doctor-desk/')
+@login_required('doctor', 'admin')
 def doctor_home():
+    user = session.get('user')
+    if user and user.get('doctor_id'):
+        return redirect(url_for('doctor_desk', doctor_id=user['doctor_id']))
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM doctors WHERE status = 'active' ORDER BY id ASC")
@@ -1080,17 +1090,8 @@ def doctor_home():
 
 @app.route('/doctor/<int:doctor_id>')
 @app.route('/doctor/<int:doctor_id>/')
+@login_required('doctor', 'admin')
 def doctor_desk(doctor_id):
-    # Auto-initialize doctor session if link is pasted into another browser directly
-    if not session.get('user'):
-        session['user'] = {
-            'id': 3,
-            'username': 'dr_rajesh',
-            'role': 'doctor',
-            'name': 'Dr. Rajesh Sharma',
-            'doctor_id': doctor_id
-        }
-
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM doctors WHERE id = ?", (doctor_id,))
@@ -1267,15 +1268,8 @@ def view_invoice(appointment_id):
 
 @app.route('/admin')
 @app.route('/admin/')
+@login_required('admin')
 def admin_panel():
-    if not session.get('user'):
-        session['user'] = {
-            'id': 1,
-            'username': 'admin',
-            'role': 'admin',
-            'name': 'Clinic Administrator',
-            'doctor_id': None
-        }
     check_expired_appointments()
     conn = get_db()
     cursor = conn.cursor()
@@ -1332,15 +1326,8 @@ def api_add_doctor():
 
 @app.route('/admin/analytics')
 @app.route('/admin/analytics/')
+@login_required('admin')
 def admin_analytics():
-    if not session.get('user'):
-        session['user'] = {
-            'id': 1,
-            'username': 'admin',
-            'role': 'admin',
-            'name': 'Clinic Administrator',
-            'doctor_id': None
-        }
     return render_template('admin_analytics.html')
 
 # ---- ANALYTICS API ----

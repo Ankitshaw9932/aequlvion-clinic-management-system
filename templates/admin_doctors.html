@@ -20,54 +20,102 @@
         </button>
     </div>
 
-    <!-- 4 Financial & Operational Metric Cards -->
+    <!-- 4 High-Tech Financial & Operational Metric Cards (Modern Luxury Design) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         
-        <!-- Total Appointments -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Bookings</span>
-                <h3 class="text-2xl font-black text-slate-900 mt-1">{{ total_appts }}</h3>
-                <span class="text-[11px] text-blue-600 font-semibold">Active & past visits</span>
+        <!-- Total Bookings (Luxury Gradient Deck) -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b1d33] via-[#0f2b48] to-[#163a5f] p-6 text-white shadow-xl border border-blue-500/30 group hover:shadow-2xl hover:border-gold-500/50 transition-all duration-300">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-400/20 transition-all"></div>
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-black uppercase tracking-wider border border-blue-400/30">
+                    <i class="fa-solid fa-layer-group text-xs"></i> OPD VOLUME
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-gold-400 text-lg border border-white/10">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-calendar-check"></i>
+            <div class="mt-4">
+                <span class="text-xs text-slate-300 font-medium block">Total Patient Bookings</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-3xl font-display font-black text-white tracking-tight">{{ total_appts }}</h3>
+                    <span class="text-[11px] text-emerald-400 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> Live</span>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                <span>Active & Confirmed OPDs</span>
+                <span class="text-gold-400 font-bold">100% Tracked</span>
             </div>
         </div>
 
         <!-- 10% Advance Collected -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">10% Advance Paid</span>
-                <h3 class="text-2xl font-black text-emerald-600 mt-1">₹{{ "%.0f"|format(total_advance) }}</h3>
-                <span class="text-[11px] text-slate-500 font-medium">Slot confirmation deposits</span>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#062c24] via-[#0d4a3e] to-[#0f5c4d] p-6 text-white shadow-xl border border-emerald-500/30 group hover:shadow-2xl hover:border-emerald-400/50 transition-all duration-300">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-400/20 transition-all"></div>
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-400/30">
+                    <i class="fa-solid fa-lock text-xs"></i> SECURE DEPOSITS
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 text-lg border border-white/10">
+                    <i class="fa-solid fa-qrcode"></i>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-lock"></i>
+            <div class="mt-4">
+                <span class="text-xs text-emerald-100/80 font-medium block">10% Advance Paid (UPI)</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-3xl font-display font-black text-white tracking-tight">₹{{ "%.0f"|format(total_advance) }}</h3>
+                    <span class="text-[11px] text-emerald-300 font-bold font-mono">@okicici</span>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-100/70">
+                <span>Direct to Ankit Shaw</span>
+                <span class="text-emerald-300 font-bold">Zero No-Shows</span>
             </div>
         </div>
 
         <!-- 90% Counter Collected -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">90% Counter Balance</span>
-                <h3 class="text-2xl font-black text-indigo-600 mt-1">₹{{ "%.0f"|format(total_counter) }}</h3>
-                <span class="text-[11px] text-slate-500 font-medium">Collected after consultation</span>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#27173e] via-[#3b1b61] to-[#4c247d] p-6 text-white shadow-xl border border-purple-500/30 group hover:shadow-2xl hover:border-purple-400/50 transition-all duration-300">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-400/20 transition-all"></div>
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase tracking-wider border border-purple-400/30">
+                    <i class="fa-solid fa-cash-register text-xs"></i> RECEPTION CASH
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-purple-300 text-lg border border-white/10">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-cash-register"></i>
+            <div class="mt-4">
+                <span class="text-xs text-purple-100/80 font-medium block">90% Counter Balance</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-3xl font-display font-black text-white tracking-tight">₹{{ "%.0f"|format(total_counter) }}</h3>
+                    <span class="text-[11px] text-purple-300 font-bold">Invoices</span>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-purple-100/70">
+                <span>Collected At Counter</span>
+                <span class="text-purple-300 font-bold">Tax Invoices</span>
             </div>
         </div>
 
         <!-- 7-Day Expired Deposits -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">7-Day Expired</span>
-                <h3 class="text-2xl font-black text-red-600 mt-1">{{ expired_count }}</h3>
-                <span class="text-[11px] text-red-500 font-medium">Non-refundable retained</span>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#3b1010] via-[#521717] to-[#6e1e1e] p-6 text-white shadow-xl border border-rose-500/30 group hover:shadow-2xl hover:border-rose-400/50 transition-all duration-300">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-400/20 transition-all"></div>
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase tracking-wider border border-rose-400/30">
+                    <i class="fa-solid fa-shield-halved text-xs"></i> 7-DAY GUARANTEE
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-rose-300 text-lg border border-white/10">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-clock-rotate-left"></i>
+            <div class="mt-4">
+                <span class="text-xs text-rose-100/80 font-medium block">Expired (Retained Deposits)</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-3xl font-display font-black text-white tracking-tight">{{ expired_count }}</h3>
+                    <span class="text-[11px] text-rose-300 font-bold">> 7 Days</span>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-rose-100/70">
+                <span>Clinic Retained Revenue</span>
+                <span class="text-rose-300 font-bold">Non-refundable</span>
             </div>
         </div>
 

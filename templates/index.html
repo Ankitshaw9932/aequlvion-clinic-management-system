@@ -4,15 +4,15 @@
 
 {% block content %}
 
-<!-- ================= 1. HERO SECTION (Light & Navy Contrast) ================= -->
-<section class="relative bg-gradient-to-b from-navy-50/50 via-white to-slate-50 py-16 sm:py-24 overflow-hidden border-b border-slate-200">
+<!-- ================= 1. HERO SECTION (With 3D Parallax Stethoscope & Quick Book) ================= -->
+<section class="relative bg-gradient-to-b from-navy-50/60 via-white to-slate-50 py-12 sm:py-20 overflow-hidden border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
             <!-- Left Hero Content -->
-            <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-50 text-gold-700 text-xs font-black uppercase tracking-wider border border-gold-300 shadow-sm">
-                    <i class="fa-solid fa-certificate text-gold-500"></i> Board-Certified Medical Excellence
+            <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-50 text-gold-800 text-xs font-black uppercase tracking-wider border border-gold-300 shadow-sm">
+                    <i class="fa-solid fa-certificate text-gold-600"></i> Board-Certified Medical Excellence
                 </div>
 
                 <h1 class="text-4xl sm:text-6xl font-display font-black text-navy-950 tracking-tight leading-[1.12]">
@@ -22,71 +22,137 @@
                     </span>
                 </h1>
 
-                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                    Experience modern multi-specialty healthcare with zero queue frustration. Book with just <strong class="text-navy-950 font-bold bg-gold-100 px-2 py-0.5 rounded">10% Advance Deposit</strong> and enjoy our 7-Day Flexibility Guarantee.
+                <!-- Compact Description -->
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                    Multi-specialty outpatient healthcare with zero queue wait. Lock your appointment with just <strong class="text-navy-950 font-black bg-gold-100 px-2 py-0.5 rounded">10% Advance Deposit</strong> with our 7-Day Reschedule Guarantee.
                 </p>
 
-                <!-- Search by Symptom or Doctor Box -->
-                <div class="p-2 sm:p-2.5 bg-white rounded-2xl sm:rounded-3xl border-2 border-slate-200 shadow-xl max-w-xl">
-                    <form action="/book" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
-                        <div class="flex items-center gap-3 w-full px-4 py-2 sm:py-0">
-                            <i class="fa-solid fa-stethoscope text-gold-600 text-lg"></i>
-                            <input type="text" name="symptom" placeholder="Describe symptoms (e.g. chest pain, fever, toothache)..." class="w-full bg-transparent text-slate-900 placeholder-slate-400 text-xs sm:text-sm font-semibold focus:outline-none">
-                        </div>
-                        <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-xs rounded-xl sm:rounded-2xl shadow-lg transition-all transform hover:scale-102 whitespace-nowrap">
-                            Find Doctor &rarr;
-                        </button>
-                    </form>
+                <!-- Prominent Quick Book + Search Box -->
+                <div class="space-y-3 max-w-xl">
+                    <!-- Quick Book Button (Prominent) -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="/book" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-navy-950 via-navy-900 to-blue-900 hover:from-blue-900 hover:to-navy-950 text-white font-black text-sm rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-0.5 border border-gold-500/40">
+                            <i class="fa-solid fa-calendar-check text-gold-400 text-base"></i>
+                            <span>Book OPD Appointment</span>
+                            <span class="text-[10px] bg-gold-500 text-navy-950 px-2 py-0.5 rounded-md font-black tracking-wider uppercase">10% Advance</span>
+                        </a>
+                        <a href="/reschedule-portal" class="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-navy-950 font-bold text-xs rounded-2xl border border-slate-200 shadow-sm transition">
+                            <i class="fa-solid fa-shield-halved text-teal-600"></i> 7-Day Guarantee Portal
+                        </a>
+                    </div>
+
+                    <!-- Search Doctor or Symptom -->
+                    <div class="p-2 bg-white rounded-2xl border-2 border-slate-200/90 shadow-md">
+                        <form action="/book" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
+                            <div class="flex items-center gap-2.5 w-full px-3 py-1.5 sm:py-0">
+                                <i class="fa-solid fa-magnifying-glass text-blue-600 text-sm"></i>
+                                <input type="text" name="symptom" placeholder="Search doctor by name or symptom (fever, chest pain, child...)" class="w-full bg-transparent text-slate-900 placeholder-slate-400 text-xs sm:text-sm font-semibold focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-gold-600 hover:bg-gold-500 text-white font-extrabold text-xs rounded-xl shadow transition whitespace-nowrap">
+                                Find Doctor &rarr;
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Stats Counters -->
-                <div class="pt-4 grid grid-cols-3 gap-6 max-w-lg border-t border-slate-200">
+                <div class="pt-3 grid grid-cols-3 gap-4 max-w-lg border-t border-slate-200/80">
                     <div>
-                        <span class="block text-2xl sm:text-3xl font-display font-black text-navy-950">15,000+</span>
-                        <span class="text-xs text-slate-500 font-medium">Patients Treated</span>
+                        <span class="block text-2xl font-display font-black text-navy-950">15,000+</span>
+                        <span class="text-[11px] text-slate-500 font-semibold">Patients Treated</span>
                     </div>
                     <div>
-                        <span class="block text-2xl sm:text-3xl font-display font-black text-gold-600">10% Only</span>
-                        <span class="text-xs text-slate-500 font-medium">Advance Slot Lock</span>
+                        <span class="block text-2xl font-display font-black text-gold-600">10% Only</span>
+                        <span class="text-[11px] text-slate-500 font-semibold">Advance Slot Lock</span>
                     </div>
                     <div>
-                        <span class="block text-2xl sm:text-3xl font-display font-black text-emerald-600">7 Days</span>
-                        <span class="text-xs text-slate-500 font-medium">Free Reschedule</span>
+                        <span class="block text-2xl font-display font-black text-emerald-600">7 Days</span>
+                        <span class="text-[11px] text-slate-500 font-semibold">Free Reschedule</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Hero Image with Floating Stat Cards -->
-            <div class="lg:col-span-5 relative">
+            <!-- Right Hero Section: 3D Doctor Frame + Floating Automated 3D Stethoscope -->
+            <div class="lg:col-span-5 relative" style="perspective: 1200px;">
                 <div class="relative mx-auto max-w-md lg:max-w-none">
-                    <!-- Main Doctor Photo Frame -->
-                    <div class="rounded-[36px] overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-tr from-navy-900 to-navy-800 h-[480px]">
-                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&h=1000&fit=crop" alt="Doctor" class="w-full h-full object-cover">
+                    
+                    <!-- Main Doctor Photo Card -->
+                    <div class="rounded-[36px] overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-tr from-navy-950 to-navy-800 h-[460px] relative">
+                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&h=1000&fit=crop" alt="Specialist Doctor" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-white">
+                            <span class="text-[10px] uppercase font-black tracking-widest text-gold-400">Chief Clinical Director</span>
+                            <div class="text-base font-bold">Dr. Rajesh Sharma, MD</div>
+                            <div class="text-[11px] text-slate-300">Room 101 • General & Internal Medicine</div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Interactive Floating Stethoscope (Animated on Scroll) -->
+                    <div id="floating3DStethoscope" class="absolute -top-10 -right-6 w-36 sm:w-44 transition-transform duration-300 ease-out z-20 pointer-events-none filter drop-shadow-[0_20px_25px_rgba(11,29,51,0.45)]" style="transform: translate3d(0, 0, 40px) rotate(-6deg);">
+                        <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                            <defs>
+                                <linearGradient id="metallicChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f8fafc" />
+                                    <stop offset="50%" stop-color="#94a3b8" />
+                                    <stop offset="100%" stop-color="#475569" />
+                                </linearGradient>
+                                <linearGradient id="deepBlueTubing" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1e3a8a" />
+                                    <stop offset="50%" stop-color="#0b1d33" />
+                                    <stop offset="100%" stop-color="#061324" />
+                                </linearGradient>
+                                <radialGradient id="chestpieceGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#d97706" />
+                                    <stop offset="60%" stop-color="#b45309" />
+                                    <stop offset="100%" stop-color="#0f172a" />
+                                </radialGradient>
+                            </defs>
+                            <!-- Metallic Earpieces -->
+                            <path d="M 60 30 Q 80 15 100 45" stroke="url(#metallicChrome)" stroke-width="7" stroke-linecap="round" fill="none" />
+                            <path d="M 140 30 Q 120 15 100 45" stroke="url(#metallicChrome)" stroke-width="7" stroke-linecap="round" fill="none" />
+                            <circle cx="60" cy="30" r="5" fill="#0b1d33" stroke="url(#metallicChrome)" stroke-width="2" />
+                            <circle cx="140" cy="30" r="5" fill="#0b1d33" stroke="url(#metallicChrome)" stroke-width="2" />
+                            <!-- Metallic Y-Junction -->
+                            <circle cx="100" cy="50" r="7" fill="url(#metallicChrome)" />
+                            <!-- Deep Blue / Obsidian Flexible Tube -->
+                            <path d="M 100 55 C 100 120 40 130 50 175 C 60 215 140 215 140 170" stroke="url(#deepBlueTubing)" stroke-width="12" stroke-linecap="round" fill="none" />
+                            <!-- Chrome Extension to Chestpiece -->
+                            <path d="M 140 170 L 140 150" stroke="url(#metallicChrome)" stroke-width="8" stroke-linecap="round" />
+                            <!-- 3D Chestpiece Disc (Dual Bell) -->
+                            <circle cx="140" cy="140" r="24" fill="url(#metallicChrome)" stroke="#0b1d33" stroke-width="3" />
+                            <circle cx="140" cy="140" r="18" fill="url(#chestpieceGlow)" />
+                            <circle cx="140" cy="140" r="10" fill="#0b1d33" />
+                            <!-- Chrome Rim Reflection -->
+                            <ellipse cx="136" cy="135" rx="5" ry="3" fill="#ffffff" opacity="0.7" />
+                        </svg>
+                        <div class="text-[9px] text-center font-black tracking-widest text-gold-400 bg-navy-950/90 py-0.5 px-2 rounded-full border border-gold-500/30 uppercase mt-[-10px] shadow">
+                            3D EMR Stethoscope
+                        </div>
                     </div>
 
                     <!-- Floating Card 1: 10% Advance & QR Paid -->
-                    <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-slate-200/90 max-w-[220px]">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center text-lg font-bold">
+                    <div class="absolute -bottom-5 -left-5 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-200/90 max-w-[210px] z-10">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center text-base font-bold">
                                 <i class="fa-solid fa-qrcode"></i>
                             </div>
                             <div>
-                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Official UPI</span>
-                                <strong class="text-xs font-mono font-bold text-navy-950">{{ CLINIC_UPI_ID }}</strong>
+                                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Official UPI</span>
+                                <strong class="text-[11px] font-mono font-bold text-navy-950">{{ CLINIC_UPI_ID }}</strong>
                             </div>
                         </div>
-                        <span class="mt-2 block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-center">
+                        <span class="mt-2 block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-center">
                             10% Advance Slot Lock
                         </span>
                     </div>
 
                     <!-- Floating Card 2: 7-Day Guarantee -->
-                    <div class="absolute -top-6 -right-6 bg-navy-950 text-white p-4 rounded-2xl shadow-xl border border-navy-800 max-w-[210px]">
-                        <div class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-shield-halved text-gold-400 text-lg"></i>
+                    <div class="absolute -top-5 -left-5 bg-navy-950 text-white p-3.5 rounded-2xl shadow-xl border border-navy-800 max-w-[190px] z-10">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-gold-400 text-base"></i>
                             <div>
-                                <strong class="text-xs font-bold block text-white">7-Day Guarantee</strong>
-                                <span class="text-[10px] text-slate-400">Zero-loss reschedule</span>
+                                <strong class="text-[11px] font-bold block text-white">7-Day Guarantee</strong>
+                                <span class="text-[9px] text-slate-400">Zero-loss reschedule</span>
                             </div>
                         </div>
                     </div>
@@ -97,86 +163,161 @@
     </div>
 </section>
 
-<!-- ================= 2. ABOUT THE CLINIC (Split Navy & Gold Cards) ================= -->
-<section id="about" class="py-20 bg-white border-b border-slate-200">
+<!-- ================= 2. ABOUT THE CLINIC & CLINICAL GALLERY (Reception, Doctors, OT, Waiting Lounge) ================= -->
+<section id="about" class="py-16 sm:py-24 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div class="text-center max-w-2xl mx-auto mb-14">
-            <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">ABOUT OUR HEALTHCARE MISSION</span>
-            <h2 class="text-3xl sm:text-4xl font-display font-black text-navy-950 mt-1">
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy-50 text-navy-900 text-xs font-black uppercase tracking-wider border border-navy-200 shadow-sm">
+                <i class="fa-solid fa-hospital text-gold-600"></i> ABOUT AEQULVION CLINICAL INFRASTRUCTURE
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-display font-black text-navy-950 mt-3">
                 Setting New Standards in Clinical Excellence
             </h2>
-            <p class="text-sm text-slate-500 mt-2">
-                Aequlvion Clinic bridges world-class multi-specialty clinical care with intuitive digital health technology.
+            <p class="text-sm text-slate-600 mt-2">
+                A modern multi-specialty facility adhering to strict clinical disciplines, zero waiting chaos, and NABH-compliant sterile hygiene.
             </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- 4-Photo Clinical Infrastructure Showcase Grid (Receptionist, Doctor Desk, Operation Theatre, Waiting Room) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             
-            <!-- Left Navy Container -->
-            <div class="lg:col-span-7 navy-card text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col justify-between border border-navy-800">
+            <!-- Facility 1: Receptionist Desk & Token Counter -->
+            <div class="rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group bg-white flex flex-col justify-between">
                 <div>
-                    <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold uppercase tracking-wider border border-gold-500/30">
-                        Our Vision & Philosophy
-                    </span>
-                    <h3 class="text-2xl sm:text-3xl font-display font-black mt-4 text-white leading-snug">
-                        Patient-first healthcare backed by transparent pricing & doctor-grade automation.
-                    </h3>
-                    <p class="text-slate-300 text-sm mt-4 leading-relaxed">
-                        Humne traditional clinics ke lambe waiting times aur fake online appointments ki samasya ko khatam karne ke liye Aequlvion Clinic architecture banaya hai. Humaara 10% advance deposit model doctor ka time protect karta hai, jabki 7-day validity promise patient ko complete azaadi deta hai.
-                    </p>
-
-                    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
-                            <span>Zero Fake Booking System</span>
-                        </div>
-                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
-                            <span>Digital EMR & 1-Click Rx</span>
-                        </div>
-                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
-                            <span>Instant WhatsApp Token Pass</span>
-                        </div>
-                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
-                            <span>7-Day Free Slot Rescheduling</span>
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&fit=crop" alt="Reception Desk" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-navy-950/80 backdrop-blur text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-gold-500/30">
+                            <i class="fa-solid fa-bell-concierge mr-1"></i> FRONT DESK
                         </div>
                     </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-navy-950 text-base group-hover:text-blue-700 transition">Smart Reception & Token Counter</h4>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Fast QR token scanning, remaining 90% cashier settlement, printed GST tax invoices, and instant patient coordination.
+                        </p>
+                    </div>
                 </div>
-
-                <div class="pt-8 mt-8 border-t border-navy-800 flex items-center justify-between text-xs">
-                    <span class="text-slate-400">Dr. Rajesh Sharma, Medical Director</span>
-                    <a href="/book" class="text-gold-400 font-bold hover:text-gold-300 flex items-center gap-1.5">
-                        Consult Our Specialists &rarr;
-                    </a>
+                <div class="p-5 pt-0">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-shield-check"></i> Paperless Check-In
+                    </span>
                 </div>
             </div>
 
-            <!-- Right Warm Amber / Gold Card with Clinic Photo -->
-            <div class="lg:col-span-5 gold-card rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
-                <div class="relative z-10">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-amber-100">MODERN INFRASTRUCTURE</span>
-                    <h3 class="text-2xl font-bold mt-1 text-white">Clean, Digital & Patient-Centric Facility</h3>
-                    <p class="text-amber-100 text-xs mt-3 leading-relaxed">
-                        Equipped with high-precision pathology tie-ups, sterile consultation suites, and digital prescription desks.
-                    </p>
-
-                    <div class="mt-6 rounded-2xl overflow-hidden shadow-lg border-2 border-white/20 h-48">
-                        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&fit=crop" alt="Clinic Interior" class="w-full h-full object-cover">
+            <!-- Facility 2: Doctor Consultation Chamber & EMR -->
+            <div class="rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group bg-white flex flex-col justify-between">
+                <div>
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&fit=crop" alt="Doctor Consultation Chamber" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-navy-950/80 backdrop-blur text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-gold-500/30">
+                            <i class="fa-solid fa-stethoscope mr-1"></i> DOCTOR CHAMBER
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-navy-950 text-base group-hover:text-blue-700 transition">Sterile Doctor Consultation Desk</h4>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Private diagnostic suites with real-time EMR touchscreens, digital prescription pad, patient history logs, and vitals sync.
+                        </p>
                     </div>
                 </div>
+                <div class="p-5 pt-0">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-laptop-medical"></i> 100% Confidential
+                    </span>
+                </div>
+            </div>
 
-                <div class="pt-6 mt-6 border-t border-amber-500/50 flex items-center justify-between text-xs relative z-10">
-                    <span class="font-bold text-amber-100"><i class="fa-solid fa-clock mr-1"></i> Mon-Sat 9 AM - 8 PM</span>
-                    <a href="#contact" class="px-3 py-1.5 bg-white text-navy-950 font-bold rounded-xl text-xs shadow">Visit Clinic</a>
+            <!-- Facility 3: Minor Operation Theatre (OT) -->
+            <div class="rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group bg-white flex flex-col justify-between">
+                <div>
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?w=800&fit=crop" alt="Minor Operation Theatre" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-navy-950/80 backdrop-blur text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-gold-500/30">
+                            <i class="fa-solid fa-heart-pulse mr-1"></i> MINOR OT
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-navy-950 text-base group-hover:text-blue-700 transition">Sterile Procedure & Minor OT</h4>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Equipped with shadowless surgical lighting, sterilized instruments, oxygen manifolds, and patient monitoring systems.
+                        </p>
+                    </div>
+                </div>
+                <div class="p-5 pt-0">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-virus-slash"></i> HEPA Sterilized
+                    </span>
+                </div>
+            </div>
+
+            <!-- Facility 4: Executive Waiting Room with Live TV -->
+            <div class="rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group bg-white flex flex-col justify-between">
+                <div>
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=800&fit=crop" alt="Waiting Room Lounge" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-navy-950/80 backdrop-blur text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-gold-500/30">
+                            <i class="fa-solid fa-tv mr-1"></i> WAITING LOUNGE
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-navy-950 text-base group-hover:text-blue-700 transition">Waiting Hall with Live Token TV</h4>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Comfortable climate-controlled seating with wall-mounted Live OPD TV displaying real-time token queues and voice announcements.
+                        </p>
+                    </div>
+                </div>
+                <div class="p-5 pt-0">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-bullhorn"></i> Voice Token Calling
+                    </span>
                 </div>
             </div>
 
         </div>
+
+        <!-- Clinical Discipline Banner -->
+        <div class="mt-10 rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-blue-950 p-6 text-white border border-navy-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-shield-virus"></i>
+                </div>
+                <div>
+                    <strong class="text-sm font-bold block text-white">Strict Clinical Protocol & Hygiene Assurance</strong>
+                    <span class="text-xs text-slate-300">Sanitized before every consultation • Single-use disposable examination gear</span>
+                </div>
+            </div>
+            <a href="/book" class="px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-navy-950 font-black text-xs rounded-xl shadow transition">
+                Consult Our Doctors &rarr;
+            </a>
+        </div>
+
     </div>
 </section>
+
+<!-- 3D Stethoscope Scroll Animation Script -->
+<script>
+    (function() {
+        const stetho = document.getElementById('floating3DStethoscope');
+        if (!stetho) return;
+        let ticking = false;
+
+        window.addEventListener('scroll', function() {
+            if (!ticking) {
+                window.requestAnimationFrame(function() {
+                    const scrollY = window.scrollY || window.pageYOffset;
+                    // As user scrolls down, translate stethoscope down with a gentle 3D tilt
+                    const translateY = Math.min(scrollY * 0.45, 160);
+                    const rotateDeg = -6 + (scrollY * 0.04);
+                    stetho.style.transform = `translate3d(0, ${translateY}px, 40px) rotate(${rotateDeg}deg)`;
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+    })();
+</script>
 
 <!-- ================= 3. MEDICAL SPECIALTIES & SERVICES ================= -->
 <section id="specialties" class="py-20 bg-slate-50 border-b border-slate-200">

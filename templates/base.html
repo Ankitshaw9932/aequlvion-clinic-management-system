@@ -115,79 +115,80 @@
                     <i class="fa-solid fa-bars text-sm" id="hamburgerIcon"></i>
                 </button>
 
-                <!-- Desktop Navigation Menu -->
-                <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold text-slate-700">
-                    <a href="/#about" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
-                        About
+                <!-- Desktop Navigation Menu (Modernized Deep Blue Pill Buttons) -->
+                <nav class="hidden lg:flex items-center gap-2 text-xs font-bold">
+                    <a href="/#about" class="px-3.5 py-2 rounded-xl bg-navy-900 text-white hover:bg-blue-900 border border-navy-700/80 shadow-sm hover:shadow-md transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-gold-400"></i> About
                     </a>
-                    <a href="/#specialties" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
-                        Specialties
+                    <a href="/#specialties" class="px-3.5 py-2 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm hover:shadow-md transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-stethoscope text-blue-600"></i> Specialties
                     </a>
-                    <a href="/#doctors" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
-                        Doctors
+                    <a href="/#doctors" class="px-3.5 py-2 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm hover:shadow-md transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-doctor text-indigo-600"></i> Doctors
                     </a>
-                    <a href="/reschedule-portal" class="px-3.5 py-2 rounded-xl text-teal-700 hover:text-teal-900 hover:bg-white transition-all">
-                        Reschedule
+                    <a href="/reschedule-portal" class="px-3.5 py-2 rounded-xl bg-teal-50 text-teal-900 hover:bg-teal-100 border border-teal-200 shadow-sm hover:shadow-md transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-check text-teal-600"></i> Reschedule
                     </a>
                     {% if current_user %}
                         {% if current_user.role in ['doctor'] %}
-                        <a href="/doctor/{{ current_user.doctor_id or '' }}" class="px-3.5 py-2 rounded-xl text-indigo-700 hover:text-indigo-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-stethoscope mr-1"></i> Doctor Desk
+                        <a href="/doctor/{{ current_user.doctor_id or '' }}" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-stethoscope text-indigo-600"></i> Doctor Desk
                         </a>
                         {% endif %}
                         {% if current_user.role in ['receptionist', 'admin'] %}
-                        <a href="/reception" class="px-3.5 py-2 rounded-xl text-amber-700 hover:text-amber-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-bell-concierge mr-1"></i> Reception
+                        <a href="/reception" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-bell-concierge text-amber-600"></i> Reception
                         </a>
-                        <a href="/tv" class="px-3.5 py-2 rounded-xl text-sky-700 hover:text-sky-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-tv mr-1"></i> TV
+                        <a href="/tv" class="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-tv text-sky-600"></i> TV
                         </a>
                         {% endif %}
                         {% if current_user.role in ['pharmacist', 'admin'] %}
-                        <a href="/pharmacy" class="px-3.5 py-2 rounded-xl text-emerald-700 hover:text-emerald-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-capsules mr-1"></i> Pharmacy
+                        <a href="/pharmacy" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-capsules text-emerald-600"></i> Pharmacy
                         </a>
                         {% endif %}
                         {% if current_user.role == 'admin' %}
-                        <a href="/admin" class="px-3.5 py-2 rounded-xl text-purple-700 hover:text-purple-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-gauge-high mr-1"></i> Admin
+                        <a href="/admin" class="px-3.5 py-2 rounded-xl bg-purple-50 text-purple-900 hover:bg-purple-100 border border-purple-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-gauge-high text-purple-600"></i> Admin
                         </a>
-                        <a href="/admin/finance" class="px-3.5 py-2 rounded-xl text-rose-700 hover:text-rose-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-indian-rupee-sign mr-1"></i> Finance
-                        </a>
-                        <a href="/admin/analytics" class="px-3.5 py-2 rounded-xl text-rose-700 hover:text-rose-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-chart-line mr-1"></i> Analytics
-                        </a>
-                        <a href="/admin/users" class="px-3.5 py-2 rounded-xl text-pink-700 hover:text-pink-900 hover:bg-white transition-all">
-                            <i class="fa-solid fa-users-gear mr-1"></i> Users
+                        <a href="/admin/finance" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-indian-rupee-sign text-rose-600"></i> Finance
                         </a>
                         {% endif %}
                     {% else %}
-                        <a href="/doctor" class="px-3.5 py-2 rounded-xl text-indigo-700 hover:text-indigo-900 hover:bg-white transition-all">
-                            Doctor Desk
+                        <a href="/doctor" class="px-3.5 py-2 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-stethoscope text-indigo-500"></i> Doctor
                         </a>
-                        <a href="/reception" class="px-3.5 py-2 rounded-xl text-amber-700 hover:text-amber-900 hover:bg-white transition-all">
-                            Reception
+                        <a href="/reception" class="px-3.5 py-2 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-bell-concierge text-amber-500"></i> Reception
                         </a>
-                        <a href="/admin" class="px-3.5 py-2 rounded-xl text-purple-700 hover:text-purple-900 hover:bg-white transition-all">
-                            Admin
+                        <a href="/admin" class="px-3.5 py-2 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-shield-halved text-purple-500"></i> Admin
                         </a>
                     {% endif %}
                 </nav>
 
                 <!-- Right Action Buttons -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <!-- Quick Book OPD Button (High-Contrast Top Left / Header) -->
+                    <a href="/book" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black text-white bg-gradient-to-r from-gold-600 via-amber-600 to-gold-700 hover:from-gold-500 hover:to-amber-500 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-calendar-plus text-xs"></i>
+                        <span>Book OPD</span>
+                        <span class="text-[9px] bg-black/20 px-1.5 py-0.2 rounded font-bold">10% Lock</span>
+                    </a>
+
                     <!-- WhatsApp Simulator Pill -->
-                    <button type="button" onclick="toggleWhatsAppSimulator()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-emerald-800 bg-emerald-50 rounded-xl hover:bg-emerald-100 border border-emerald-200 shadow-sm transition">
+                    <button type="button" onclick="toggleWhatsAppSimulator()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold text-emerald-800 bg-emerald-50 rounded-xl hover:bg-emerald-100 border border-emerald-200 shadow-sm transition">
                         <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-                        <span class="hidden sm:inline">WhatsApp Bot</span>
+                        <span class="hidden xl:inline">WhatsApp</span>
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     </button>
 
-                    <!-- Login / Logout Button -->
+                    <!-- User Account / Login & Sign Up Buttons -->
                     {% if current_user %}
                     <div class="relative group">
-                        <button class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-navy-800 bg-gold-50 rounded-xl hover:bg-gold-100 border border-gold-300 shadow-sm transition">
+                        <button class="inline-flex items-center gap-2 px-3 py-2 text-xs font-extrabold text-navy-900 bg-gold-50 rounded-xl hover:bg-gold-100 border border-gold-300 shadow-sm transition">
                             <div class="w-6 h-6 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-[10px] font-black">
                                 {{ current_user.name[0] }}
                             </div>
@@ -197,28 +198,26 @@
                                 {{ current_user.role }}
                             </span>
                         </button>
-                        <div class="absolute right-0 top-full mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-xl hidden group-hover:block z-50">
-                            <div class="p-3 border-b border-slate-100">
-                                <p class="text-xs font-bold text-navy-900">{{ current_user.name }}</p>
-                                <p class="text-[10px] text-slate-400">{{ current_user.role | capitalize }}</p>
+                        <div class="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl hidden group-hover:block z-50 overflow-hidden">
+                            <div class="p-3 border-b border-slate-100 bg-slate-50">
+                                <div class="font-bold text-xs text-navy-950">{{ current_user.name }}</div>
+                                <div class="text-[10px] text-slate-500 font-mono">@{{ current_user.username }} ({{ current_user.role }})</div>
                             </div>
-                            <a href="/logout" class="flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 rounded-b-xl transition">
+                            <a href="/logout" class="flex items-center gap-2 px-3 py-2.5 text-xs text-rose-600 font-bold hover:bg-rose-50 transition">
                                 <i class="fa-solid fa-right-from-bracket"></i> Sign Out
                             </a>
                         </div>
                     </div>
                     {% else %}
-                    <a href="/login" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-navy-800 bg-slate-100 rounded-xl hover:bg-slate-200 border border-slate-300 shadow-sm transition">
-                        <i class="fa-solid fa-right-to-bracket text-navy-600 text-sm"></i>
-                        <span class="hidden sm:inline">Staff Login</span>
-                    </a>
+                    <div class="flex items-center gap-1.5">
+                        <a href="/login" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-sm">
+                            <i class="fa-solid fa-arrow-right-to-bracket text-slate-500"></i> Sign In
+                        </a>
+                        <a href="/signup" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-navy-950 bg-gold-100 hover:bg-gold-200 border border-gold-300 rounded-xl transition shadow-sm">
+                            <i class="fa-solid fa-user-plus text-gold-700"></i> Sign Up
+                        </a>
+                    </div>
                     {% endif %}
-
-                    <!-- Book Appointment CTA -->
-                    <a href="/book" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black text-white bg-navy-900 hover:bg-gold-600 rounded-xl shadow-lg shadow-navy-900/15 transition-all transform hover:-translate-y-0.5">
-                        <i class="fa-solid fa-calendar-check text-gold-400"></i>
-                        <span>Book Slot (10% Adv)</span>
-                    </a>
                 </div>
 
             </div>

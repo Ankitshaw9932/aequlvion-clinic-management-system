@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Admin Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2 border border-indigo-200">
+                <i class="fa-solid fa-chart-line"></i> Operations & Administration
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Clinic Management & Doctors</h1>
+            <p class="text-sm text-slate-500 mt-1">Configure specialist doctors, fees, and review revenue metrics.</p>
+        </div>
+
+        <button onclick="document.getElementById('addDoctorModal').classList.remove('hidden')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Add New Doctor
+        </button>
+    </div>
+
+    <!-- 4 Financial & Operational Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        
+        <!-- Total Appointments -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Bookings</span>
+                <h3 class="text-2xl font-black text-slate-900 mt-1">{{ total_appts }}</h3>
+                <span class="text-[11px] text-blue-600 font-semibold">Active & past visits</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+        </div>
+
+        <!-- 10% Advance Collected -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">10% Advance Paid</span>
+                <h3 class="text-2xl font-black text-emerald-600 mt-1">₹{{ "%.0f"|format(total_advance) }}</h3>
+                <span class="text-[11px] text-slate-500 font-medium">Slot confirmation deposits</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+        </div>
+
+        <!-- 90% Counter Collected -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">90% Counter Balance</span>
+                <h3 class="text-2xl font-black text-indigo-600 mt-1">₹{{ "%.0f"|format(total_counter) }}</h3>
+                <span class="text-[11px] text-slate-500 font-medium">Collected after consultation</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-cash-register"></i>
+            </div>
+        </div>
+
+        <!-- 7-Day Expired Deposits -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">7-Day Expired</span>
+                <h3 class="text-2xl font-black text-red-600 mt-1">{{ expired_count }}</h3>
+                <span class="text-[11px] text-red-500 font-medium">Non-refundable retained</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Doctors Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-user-doctor text-blue-600"></i> Registered Specialist Doctors ({{ doctors|length }})
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-bold text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="py-3 px-4">Doctor</th>
+                        <th class="py-3 px-4">Specialization & Degree</th>
+                        <th class="py-3 px-4">Experience</th>
+                        <th class="py-3 px-4">Total Fee</th>
+                        <th class="py-3 px-4">10% Advance Deposit</th>
+                        <th class="py-3 px-4">OPD Schedule</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for doc in doctors %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <!-- Avatar & Name -->
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
+                                    {% if doc.avatar_url %}
+                                    <img src="{{ doc.avatar_url }}" alt="{{ doc.name }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-slate-400 font-bold">
+                                        <i class="fa-solid fa-user-doctor"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">{{ doc.name }}</strong>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">Active</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Specialization -->
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold text-blue-600 block">{{ doc.specialization }}</span>
+                            <span class="text-slate-500 text-[11px]">{{ doc.degree }}</span>
+                        </td>
+
+                        <!-- Experience -->
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">
+                            {{ doc.experience_years }} Years
+                        </td>
+
+                        <!-- Fee -->
+                        <td class="py-3.5 px-4 font-bold text-slate-900 text-sm">
+                            ₹{{ "%.0f"|format(doc.consultation_fee) }}
+                        </td>
+
+                        <!-- 10% Advance -->
+                        <td class="py-3.5 px-4 font-bold text-emerald-700">
+                            ₹{{ "%.0f"|format(doc.consultation_fee * 0.10) }}
+                        </td>
+
+                        <!-- Schedule -->
+                        <td class="py-3.5 px-4">
+                            <div class="font-medium text-slate-800">{{ doc.available_days }}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">{{ doc.opd_timings }}</div>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="py-3.5 px-4 text-right">
+                            <a href="/doctor/{{ doc.id }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-desktop text-teal-600"></i> Open Desk
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Add Doctor Modal -->
+<div id="addDoctorModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+        <button onclick="document.getElementById('addDoctorModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-900">Add Specialist Doctor</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Register a new doctor to the Aequlvion OPD schedule.</p>
+
+        <form action="/api/admin/doctors" method="POST" class="mt-6 space-y-4 text-left">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Doctor Full Name *</label>
+                <input type="text" name="name" required placeholder="e.g. Dr. Sunil Kumar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Degree / Qualification *</label>
+                    <input type="text" name="degree" required placeholder="e.g. MBBS, MS (Ortho)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Specialization *</label>
+                    <input type="text" name="specialization" required placeholder="e.g. Orthopedic Surgeon" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Consultation Fee (₹) *</label>
+                    <input type="number" name="consultation_fee" required value="600" step="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Experience (Years)</label>
+                    <input type="number" name="experience_years" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">OPD Days</label>
+                    <input type="text" name="available_days" value="Mon,Tue,Wed,Thu,Fri,Sat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">OPD Hours</label>
+                    <input type="text" name="opd_timings" value="10:00 AM - 02:00 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Photo URL (Optional)</label>
+                <input type="url" name="avatar_url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-500/25 transition mt-2">
+                Save & Add Doctor
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

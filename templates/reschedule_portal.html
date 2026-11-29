@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}7-Day Free Slot Reschedule - Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+    <!-- Header -->
+    <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-bold uppercase tracking-wider mb-3 border border-teal-200">
+            <i class="fa-solid fa-shield-halved text-teal-600"></i> 7-Day Patient Flexibility Guarantee
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Reschedule Your OPD Appointment</h1>
+        <p class="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
+            Aapka 10% advance deposit pure 7 dino tak safe hai. Aap bina kisi extra payment ke naya din aur slot chun sakte hain!
+        </p>
+    </div>
+
+    <!-- Search / Phone Lookup Card if appt not found -->
+    {% if not appt %}
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-xl max-w-lg mx-auto text-center">
+        <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-4 border border-blue-100">
+            <i class="fa-solid fa-mobile-screen"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Enter Registered Mobile Number</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-6">Enter the mobile number you used while booking with 10% advance.</p>
+
+        <form method="GET" action="/reschedule-portal" class="space-y-4">
+            <div>
+                <input type="tel" name="phone" value="{{ phone }}" placeholder="Enter 10-digit phone (e.g. 9876543210)" required pattern="[0-9]{10}" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 text-center tracking-wider">
+            </div>
+            <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-blue-500/25 transition">
+                Find My Active Booking
+            </button>
+        </form>
+
+        {% if phone %}
+        <div class="mt-6 p-4 rounded-2xl bg-amber-50 text-amber-900 text-xs border border-amber-200">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i> No active unexpired appointment found for <strong>{{ phone }}</strong>.
+        </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <!-- Active Booking Found Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+        
+        <!-- Header Strip -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-xs text-blue-300 font-bold uppercase tracking-wider">Active Booking Found</span>
+                <h3 class="text-2xl font-black mt-1">{{ appt.patient_name }}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">{{ appt.doctor_name }} • <span class="text-teal-300 font-semibold">{{ appt.specialization }}</span></p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 text-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-300 font-bold block">Current Token</span>
+                <span class="text-2xl font-black text-white">#{{ appt.token_number }}</span>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+
+            <!-- 7-Day Status Banner -->
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-lock-open"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-teal-950 text-sm">10% Advance Deposit: ₹{{ "%.0f"|format(appt.advance_paid) }} (Carried Forward)</h4>
+                        <p class="text-xs text-teal-800">Your advance is protected and valid until <strong>{{ appt.valid_until }}</strong> ({{ days_left }} days left).</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-teal-200/80 text-teal-900 font-extrabold text-xs">
+                    ₹0 Extra Fee
+                </span>
+            </div>
+
+            <!-- Reschedule Form -->
+            <form id="rescheduleForm" class="space-y-5">
+                <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pick New Date (Within {{ appt.valid_until }}) *</label>
+                        <input type="date" name="new_date" id="new_date" min="{{ appt.appointment_date }}" max="{{ appt.valid_until }}" value="{{ appt.valid_until }}" required class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-slate-900 text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pick Preferred Time Slot *</label>
+                        <select name="new_time" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-slate-900 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="10:00 AM">10:00 AM (Morning)</option>
+                            <option value="11:00 AM" selected>11:00 AM (Morning)</option>
+                            <option value="12:00 PM">12:00 PM (Noon)</option>
+                            <option value="05:00 PM">05:00 PM (Evening)</option>
+                            <option value="06:00 PM">06:00 PM (Evening)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>
+                    <span>Reschedule confirm hote hi naya Token Pass aapke WhatsApp <strong>{{ appt.patient_phone }}</strong> par turant send ho jayega!</span>
+                </div>
+
+                <button type="button" id="confirmRescheduleBtn" class="w-full py-4 bg-gradient-to-r from-teal-600 to-blue-600 hover:from-teal-700 hover:to-blue-700 text-white font-extrabold text-sm rounded-2xl shadow-xl shadow-teal-500/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-base"></i> Confirm New Appointment Slot
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const confirmRescheduleBtn = document.getElementById('confirmRescheduleBtn');
+    const rescheduleForm = document.getElementById('rescheduleForm');
+
+    if (confirmRescheduleBtn) {
+        confirmRescheduleBtn.addEventListener('click', async () => {
+            const formData = new FormData(rescheduleForm);
+            confirmRescheduleBtn.disabled = true;
+            confirmRescheduleBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Rescheduling Slot...';
+
+            try {
+                const res = await fetch('/api/reschedule-self', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert(data.message || 'Error rescheduling');
+                    confirmRescheduleBtn.disabled = false;
+                    confirmRescheduleBtn.innerHTML = '<i class="fa-solid fa-calendar-check text-base"></i> Confirm New Appointment Slot';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error');
+                confirmRescheduleBtn.disabled = false;
+            }
+        });
+    }
+</script>
+{% endblock %}

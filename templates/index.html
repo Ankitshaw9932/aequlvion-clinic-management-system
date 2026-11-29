@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}Aequlvion Clinic - Leading Healthcare Excellence & Smart EMR{% endblock %}
+
+{% block content %}
+
+<!-- ================= 1. HERO SECTION (Light & Navy Contrast) ================= -->
+<section class="relative bg-gradient-to-b from-navy-50/50 via-white to-slate-50 py-16 sm:py-24 overflow-hidden border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Left Hero Content -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-50 text-gold-700 text-xs font-black uppercase tracking-wider border border-gold-300 shadow-sm">
+                    <i class="fa-solid fa-certificate text-gold-500"></i> Board-Certified Medical Excellence
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-display font-black text-navy-950 tracking-tight leading-[1.12]">
+                    Compassionate Care, <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-navy-900 to-gold-600">
+                        Advanced Clinical Medicine.
+                    </span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                    Experience modern multi-specialty healthcare with zero queue frustration. Book with just <strong class="text-navy-950 font-bold bg-gold-100 px-2 py-0.5 rounded">10% Advance Deposit</strong> and enjoy our 7-Day Flexibility Guarantee.
+                </p>
+
+                <!-- Search by Symptom or Doctor Box -->
+                <div class="p-2 sm:p-2.5 bg-white rounded-2xl sm:rounded-3xl border-2 border-slate-200 shadow-xl max-w-xl">
+                    <form action="/book" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
+                        <div class="flex items-center gap-3 w-full px-4 py-2 sm:py-0">
+                            <i class="fa-solid fa-stethoscope text-gold-600 text-lg"></i>
+                            <input type="text" name="symptom" placeholder="Describe symptoms (e.g. chest pain, fever, toothache)..." class="w-full bg-transparent text-slate-900 placeholder-slate-400 text-xs sm:text-sm font-semibold focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-xs rounded-xl sm:rounded-2xl shadow-lg transition-all transform hover:scale-102 whitespace-nowrap">
+                            Find Doctor &rarr;
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Stats Counters -->
+                <div class="pt-4 grid grid-cols-3 gap-6 max-w-lg border-t border-slate-200">
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-display font-black text-navy-950">15,000+</span>
+                        <span class="text-xs text-slate-500 font-medium">Patients Treated</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-display font-black text-gold-600">10% Only</span>
+                        <span class="text-xs text-slate-500 font-medium">Advance Slot Lock</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-display font-black text-emerald-600">7 Days</span>
+                        <span class="text-xs text-slate-500 font-medium">Free Reschedule</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Hero Image with Floating Stat Cards -->
+            <div class="lg:col-span-5 relative">
+                <div class="relative mx-auto max-w-md lg:max-w-none">
+                    <!-- Main Doctor Photo Frame -->
+                    <div class="rounded-[36px] overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-tr from-navy-900 to-navy-800 h-[480px]">
+                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&h=1000&fit=crop" alt="Doctor" class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- Floating Card 1: 10% Advance & QR Paid -->
+                    <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-slate-200/90 max-w-[220px]">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-qrcode"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Official UPI</span>
+                                <strong class="text-xs font-mono font-bold text-navy-950">{{ CLINIC_UPI_ID }}</strong>
+                            </div>
+                        </div>
+                        <span class="mt-2 block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-center">
+                            10% Advance Slot Lock
+                        </span>
+                    </div>
+
+                    <!-- Floating Card 2: 7-Day Guarantee -->
+                    <div class="absolute -top-6 -right-6 bg-navy-950 text-white p-4 rounded-2xl shadow-xl border border-navy-800 max-w-[210px]">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-shield-halved text-gold-400 text-lg"></i>
+                            <div>
+                                <strong class="text-xs font-bold block text-white">7-Day Guarantee</strong>
+                                <span class="text-[10px] text-slate-400">Zero-loss reschedule</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ================= 2. ABOUT THE CLINIC (Split Navy & Gold Cards) ================= -->
+<section id="about" class="py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">ABOUT OUR HEALTHCARE MISSION</span>
+            <h2 class="text-3xl sm:text-4xl font-display font-black text-navy-950 mt-1">
+                Setting New Standards in Clinical Excellence
+            </h2>
+            <p class="text-sm text-slate-500 mt-2">
+                Aequlvion Clinic bridges world-class multi-specialty clinical care with intuitive digital health technology.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            <!-- Left Navy Container -->
+            <div class="lg:col-span-7 navy-card text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col justify-between border border-navy-800">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold uppercase tracking-wider border border-gold-500/30">
+                        Our Vision & Philosophy
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-display font-black mt-4 text-white leading-snug">
+                        Patient-first healthcare backed by transparent pricing & doctor-grade automation.
+                    </h3>
+                    <p class="text-slate-300 text-sm mt-4 leading-relaxed">
+                        Humne traditional clinics ke lambe waiting times aur fake online appointments ki samasya ko khatam karne ke liye Aequlvion Clinic architecture banaya hai. Humaara 10% advance deposit model doctor ka time protect karta hai, jabki 7-day validity promise patient ko complete azaadi deta hai.
+                    </p>
+
+                    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
+                            <span>Zero Fake Booking System</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
+                            <span>Digital EMR & 1-Click Rx</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
+                            <span>Instant WhatsApp Token Pass</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                            <i class="fa-solid fa-check text-gold-400 text-base"></i>
+                            <span>7-Day Free Slot Rescheduling</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-8 mt-8 border-t border-navy-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Dr. Rajesh Sharma, Medical Director</span>
+                    <a href="/book" class="text-gold-400 font-bold hover:text-gold-300 flex items-center gap-1.5">
+                        Consult Our Specialists &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Warm Amber / Gold Card with Clinic Photo -->
+            <div class="lg:col-span-5 gold-card rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-amber-100">MODERN INFRASTRUCTURE</span>
+                    <h3 class="text-2xl font-bold mt-1 text-white">Clean, Digital & Patient-Centric Facility</h3>
+                    <p class="text-amber-100 text-xs mt-3 leading-relaxed">
+                        Equipped with high-precision pathology tie-ups, sterile consultation suites, and digital prescription desks.
+                    </p>
+
+                    <div class="mt-6 rounded-2xl overflow-hidden shadow-lg border-2 border-white/20 h-48">
+                        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&fit=crop" alt="Clinic Interior" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="pt-6 mt-6 border-t border-amber-500/50 flex items-center justify-between text-xs relative z-10">
+                    <span class="font-bold text-amber-100"><i class="fa-solid fa-clock mr-1"></i> Mon-Sat 9 AM - 8 PM</span>
+                    <a href="#contact" class="px-3 py-1.5 bg-white text-navy-950 font-bold rounded-xl text-xs shadow">Visit Clinic</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ================= 3. MEDICAL SPECIALTIES & SERVICES ================= -->
+<section id="specialties" class="py-20 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">COMPREHENSIVE DEPARTMENTS</span>
+                <h2 class="text-3xl font-display font-black text-navy-950 mt-1">Our Medical Specialties</h2>
+            </div>
+            <p class="text-xs text-slate-500 max-w-md">
+                Click any specialty to automatically filter matching doctors and book with 10% advance deposit.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            
+            <!-- Specialty 1: General Medicine -->
+            <a href="/book?symptom=fever" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-blue-700 transition">General Medicine</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Fever, seasonal flu, diabetes, hypertension & routine health checks.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 2: Cardiology -->
+            <a href="/book?symptom=chest+pain" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-red-600 transition">Cardiology</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Chest pain, ECG, palpitations, blood pressure & heart wellness.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 3: Gynecology & Obstetrics -->
+            <a href="/book?symptom=pregnancy" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-person-breastfeeding"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-pink-600 transition">Gynecology</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Antenatal care, PCOS, menstrual issues & women's health consultation.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 4: Orthopedics -->
+            <a href="/book?symptom=joint+pain" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-bone"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-amber-700 transition">Orthopedics</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Joint pain, knee osteoarthritis, fractures, sports injuries & spine care.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 5: Dentistry -->
+            <a href="/book?symptom=tooth+pain" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-tooth"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-teal-700 transition">Dentistry & Orthodontics</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Root canal, scaling, teeth alignment, cavity fillings & dental crowns.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 6: Diagnostics & Lab -->
+            <a href="/book" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-vial-virus"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-indigo-700 transition">Pathology & Lab</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Blood profile, lipid panel, thyroid, urine routine & report sync.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Explore &rarr;</span>
+            </a>
+
+            <!-- Specialty 7: Pediatrics -->
+            <a href="/book" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-baby"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base group-hover:text-sky-700 transition">Pediatrics & Child Care</h4>
+                <p class="text-xs text-slate-500 mt-1.5">Vaccination, child nutrition, growth monitoring & pediatric OPD.</p>
+                <span class="inline-block mt-4 text-[11px] font-bold text-gold-600">Book Specialist &rarr;</span>
+            </a>
+
+            <!-- Specialty 8: WhatsApp & EMR -->
+            <a href="/doctor" class="bg-navy-900 rounded-3xl p-6 border border-navy-800 text-white shadow-xl hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 text-gold-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-laptop-medical"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">Doctor EMR & Desk</h4>
+                    <p class="text-xs text-slate-300 mt-1.5">Instant queue status, digital prescription creation & automatic billing.</p>
+                </div>
+                <span class="mt-4 text-[11px] font-bold text-gold-400">Launch Doctor Portal &rarr;</span>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<!-- ================= 4. FEATURED SPECIALISTS (Doctor Directory) ================= -->
+<section id="doctors" class="py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">OUR CLINICAL TEAM</span>
+                <h2 class="text-3xl font-display font-black text-navy-950 mt-1">Featured Specialist Doctors</h2>
+            </div>
+            <a href="/admin" class="text-xs font-bold px-4 py-2 bg-slate-100 hover:bg-slate-200 text-navy-900 rounded-xl transition border border-slate-200">
+                <i class="fa-solid fa-user-plus mr-1"></i> Manage Doctors
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for doc in doctors %}
+            <div class="bg-white rounded-[28px] border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold-500 transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <!-- Photo -->
+                    <div class="h-52 bg-slate-100 relative overflow-hidden">
+                        {% if doc.avatar_url %}
+                        <img src="{{ doc.avatar_url }}" alt="{{ doc.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-400 text-4xl">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        {% endif %}
+                        <div class="absolute top-3 right-3 bg-navy-950/85 backdrop-blur text-gold-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-gold-500/30">
+                            {{ doc.experience_years }}+ YRS EXP
+                        </div>
+                    </div>
+
+                    <div class="p-5">
+                        <span class="text-[11px] font-black text-gold-600 uppercase tracking-wider block">{{ doc.specialization }}</span>
+                        <h4 class="text-lg font-bold text-navy-950 mt-0.5 group-hover:text-blue-700 transition">{{ doc.name }}</h4>
+                        <p class="text-xs text-slate-400 font-medium">{{ doc.degree }}</p>
+
+                        <!-- Fee & 10% Advance Breakdown -->
+                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
+                            <div class="flex items-center justify-between text-slate-600">
+                                <span>Consultation Fee:</span>
+                                <strong class="text-navy-950 font-black text-sm">₹{{ "%.0f"|format(doc.consultation_fee) }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-gold-50 text-gold-900 font-bold px-2.5 py-1.5 rounded-xl border border-gold-200">
+                                <span>10% Advance Slot Lock:</span>
+                                <span class="font-black">₹{{ "%.0f"|format(doc.consultation_fee * 0.10) }}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+                                <span>OPD:</span>
+                                <span class="font-semibold text-slate-700 truncate max-w-[130px]">{{ doc.available_days }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 pt-0">
+                    <a href="/book?doctor_id={{ doc.id }}" class="w-full inline-flex items-center justify-center gap-2 py-3 bg-navy-900 hover:bg-gold-600 text-white font-extrabold text-xs rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-calendar-check text-gold-400"></i> Book OPD Slot
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+<!-- ================= 5. FACILITIES & TECHNOLOGY ================= -->
+<section id="facilities" class="py-20 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">ADVANCED AMENITIES</span>
+            <h2 class="text-3xl font-display font-black text-navy-950 mt-1">
+                Cutting-Edge Clinical Technology
+            </h2>
+            <p class="text-sm text-slate-500 mt-2">
+                Designed to minimize patient waiting time and streamline physician diagnostic accuracy.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-qrcode"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base">Instant UPI 10% Advance</h4>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Zero fake registrations. Patients lock their consultation slot by scanning Ankit Shaw's verified Google Pay UPI QR code.
+                </p>
+            </div>
+
+            <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base">7-Day Free Reschedule Policy</h4>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Patients retain their 10% advance deposit for 7 full days if they cannot make it on the booked date, with 1-click self-service renew.
+                </p>
+            </div>
+
+            <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                </div>
+                <h4 class="font-bold text-navy-950 text-base">Automated WhatsApp Pass</h4>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Token Pass, doctor credentials, prescription download link, and receipt are sent directly to the patient's WhatsApp mobile number.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ================= 6. PATIENT TESTIMONIALS ================= -->
+<section class="py-20 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">PATIENT REVIEWS</span>
+            <h2 class="text-3xl font-display font-black text-navy-950 mt-1">What Our Patients Say</h2>
+            <p class="text-sm text-slate-500 mt-2">Real feedback from patients treated at Aequlvion Clinic.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex text-amber-400 text-xs mb-3">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed italic">
+                        "10% advance model se bohot help mili. Mera token already book tha, clinic aate hi reception par token dikhaya aur Dr. Rajesh ne turant check kiya."
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-xs font-bold text-navy-950">
+                    — Rahul Verma, Lucknow
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex text-amber-400 text-xs mb-3">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed italic">
+                        "Main pehle din nahi aa payi thi, par 7-day guarantee ki wajah se mera advance waste nahi hua. WhatsApp bot par link se aasaani se date change ho gayi!"
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-xs font-bold text-navy-950">
+                    — Sunita Devi, Indira Nagar
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex text-amber-400 text-xs mb-3">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed italic">
+                        "Doctor Desk ka system bohot fast hai. Checkup hote hi mere WhatsApp par digital prescription aur bill receipt dono aa gayi!"
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-xs font-bold text-navy-950">
+                    — Vikas Agarwal, Gomti Nagar
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ================= 7. CONTACT & EMERGENCY HOTLINE ================= -->
+<section id="contact" class="py-20 bg-navy-950 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            <div class="space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 text-gold-400 text-xs font-bold uppercase tracking-wider border border-gold-500/30">
+                    Connect With Us
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-display font-black text-white">
+                    Need Emergency Consultation or Have a Query?
+                </h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    Humaara front desk aur support team har samay aapki sahayata ke liye uplabdh hai. Aap emergency hotline par direct call kar sakte hain.
+                </p>
+
+                <div class="space-y-4 text-xs pt-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-navy-900 border border-navy-800 text-gold-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-medium">Emergency Line:</span>
+                            <strong class="text-white text-sm">+91 98765 43210 / 0522-224466</strong>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-navy-900 border border-navy-800 text-gold-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block font-medium">Clinic Address:</span>
+                            <strong class="text-white text-sm">14/2 Health Avenue, Sector 4, Metro Plaza, Lucknow</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fast Action Box -->
+            <div class="bg-navy-900/90 p-8 rounded-3xl border border-navy-800 text-center space-y-4 shadow-2xl">
+                <div class="w-14 h-14 rounded-2xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mx-auto border border-gold-500/30">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Book Your OPD Slot Online</h3>
+                <p class="text-xs text-slate-300">
+                    Lock token number with 10% advance deposit via Ankit Shaw UPI QR code.
+                </p>
+                <div class="pt-2">
+                    <a href="/book" class="inline-block w-full py-3.5 bg-gold-500 hover:bg-gold-400 text-navy-950 font-black text-sm rounded-xl shadow-lg transition">
+                        Proceed to Book Appointment &rarr;
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

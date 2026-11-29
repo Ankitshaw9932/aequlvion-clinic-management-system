@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Reception & Billing Counter - Aequlvion Health{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Desk Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 text-xs font-black uppercase tracking-wider mb-2 border border-amber-200 shadow-sm">
+                <i class="fa-solid fa-cash-register text-amber-600"></i> Cashier Counter & Arrival Desk
+            </div>
+            <h1 class="text-3xl font-display font-black text-slate-900 tracking-tight">Front Desk Operations</h1>
+            <p class="text-sm text-slate-500 mt-1">Verify arrival, collect remaining 90% balance, and manage 7-day reschedules.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="/book" class="px-5 py-2.5 bg-slate-900 hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl transition flex items-center gap-2 shadow-md">
+                <i class="fa-solid fa-plus text-xs"></i> Walk-in Booking
+            </a>
+            <button onclick="toggleWhatsAppSimulator()" class="px-4 py-2.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-extrabold text-xs rounded-xl border border-emerald-200 transition flex items-center gap-2">
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> WhatsApp Bot Simulator
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+        <!-- Date Selector -->
+        <form method="GET" action="/reception" class="flex items-center gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Date:</label>
+            <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-xs text-slate-900 focus:ring-1 focus:ring-blue-500">
+        </form>
+
+        <!-- Search Input -->
+        <form method="GET" action="/reception" class="flex items-center gap-2 flex-1 max-w-md">
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search Phone, Token #, UHID, or Name..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <button type="submit" class="px-4 py-2.5 bg-slate-900 text-white font-black text-xs rounded-xl hover:bg-slate-800 transition">
+                Search
+            </button>
+            {% if search_query %}
+            <a href="/reception" class="px-3 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Appointments Table Card -->
+    <div class="bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-users text-blue-600"></i> Scheduled Patients ({{ appointments|length }})
+            </h3>
+            <span class="text-xs text-slate-400">Date: <strong class="text-slate-800 font-bold font-mono">{{ selected_date }}</strong></span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-black uppercase text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="py-3.5 px-5">Token & Slot</th>
+                        <th class="py-3.5 px-5">Patient Details</th>
+                        <th class="py-3.5 px-5">Doctor</th>
+                        <th class="py-3.5 px-5">Advance & 90% Due</th>
+                        <th class="py-3.5 px-5">Status & 7-Day Guarantee</th>
+                        <th class="py-3.5 px-5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% if appointments %}
+                        {% for appt in appointments %}
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <!-- Token & Time -->
+                            <td class="py-4 px-5 whitespace-nowrap">
+                                <span class="font-mono text-sm font-black px-3 py-1 rounded-xl bg-slate-900 text-white inline-block shadow-sm">
+                                    T-{{ "%02d"|format(appt.token_number) }}
+                                </span>
+                                <div class="text-[11px] text-slate-500 mt-1 font-bold font-mono">{{ appt.slot_time }}</div>
+                            </td>
+
+                            <!-- Patient Info -->
+                            <td class="py-4 px-5">
+                                <strong class="text-sm font-bold text-slate-900 block">{{ appt.patient_name }}</strong>
+                                <div class="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                    <span class="flex items-center gap-1 font-bold text-slate-700">
+                                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> {{ appt.patient_phone }}
+                                    </span>
+                                    <span>•</span>
+                                    <span class="font-mono text-blue-600 font-bold">{{ appt.uhid }}</span>
+                                </div>
+                            </td>
+
+                            <!-- Doctor -->
+                            <td class="py-4 px-5">
+                                <strong class="text-xs font-bold text-slate-900 block">{{ appt.doctor_name }}</strong>
+                                <span class="text-[11px] text-sky-600 font-bold">{{ appt.specialization }}</span>
+                            </td>
+
+                            <!-- Payment Breakdown -->
+                            <td class="py-4 px-5 whitespace-nowrap">
+                                <div class="flex items-center gap-1.5 text-emerald-700 font-extrabold text-xs">
+                                    <i class="fa-solid fa-circle-check text-[11px]"></i> 10% Adv: ₹{{ "%.0f"|format(appt.advance_paid) }} (Paid)
+                                </div>
+                                {% if appt.balance_due > 0 %}
+                                <div class="text-amber-700 font-black mt-1 flex items-center gap-1 text-xs">
+                                    <i class="fa-solid fa-hourglass-half text-[10px]"></i> 90% Due: ₹{{ "%.0f"|format(appt.balance_due) }}
+                                </div>
+                                {% else %}
+                                <div class="text-emerald-600 font-bold mt-1 text-[11px] flex items-center gap-1">
+                                    <i class="fa-solid fa-check-double text-[10px]"></i> Fully Paid & Invoiced
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Status & 7-Day Validity -->
+                            <td class="py-4 px-5">
+                                <div class="mb-1">
+                                    {% if appt.status == 'CONFIRMED' %}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-black">Booked Online</span>
+                                    {% elif appt.status == 'ARRIVED' %}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black animate-pulse">Waiting in Clinic</span>
+                                    {% elif appt.status == 'IN_CONSULTATION' %}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-black">Inside Doctor Room</span>
+                                    {% elif appt.status == 'COMPLETED' %}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">Done</span>
+                                    {% elif appt.status == 'EXPIRED' %}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-black">7-Day Expired</span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-[10px] text-slate-400 block font-medium">Valid until: <strong>{{ appt.valid_until }}</strong></span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="py-4 px-5 text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1.5">
+
+                                    <!-- Mark Arrived -->
+                                    {% if appt.status == 'CONFIRMED' %}
+                                    <button onclick="checkinPatient({{ appt.id }})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl text-xs transition shadow-sm">
+                                        <i class="fa-solid fa-person-walking-arrow-right mr-1"></i> Mark Arrived
+                                    </button>
+                                    {% endif %}
+
+                                    <!-- Collect 90% Balance -->
+                                    {% if appt.balance_due > 0 and appt.status != 'EXPIRED' %}
+                                    <button onclick="openCollectModal({{ appt.id }}, '{{ appt.patient_name }}', {{ appt.balance_due }})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs transition shadow-sm">
+                                        <i class="fa-solid fa-indian-rupee-sign mr-0.5"></i> Collect ₹{{ "%.0f"|format(appt.balance_due) }}
+                                    </button>
+                                    {% else %}
+                                    <a href="/invoice/{{ appt.id }}" target="_blank" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold rounded-xl text-xs transition">
+                                        <i class="fa-solid fa-receipt mr-1"></i> Invoice
+                                    </a>
+                                    {% endif %}
+
+                                    <!-- Reschedule with 7-Day Guarantee -->
+                                    {% if appt.status in ['CONFIRMED', 'ARRIVED'] %}
+                                    <button onclick="openRescheduleModal({{ appt.id }}, '{{ appt.patient_name }}', '{{ appt.valid_until }}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-xl text-xs transition" title="7-Day Guarantee">
+                                        <i class="fa-solid fa-calendar-days text-teal-600"></i> Reschedule
+                                    </button>
+                                    {% endif %}
+
+                                    <!-- Patient Medical Records Link -->
+                                    <a href="/patient/{{ appt.patient_id }}/reports" target="_blank" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold rounded-xl text-xs border border-indigo-200 transition" title="View Patient Medical Records & Reports">
+                                        <i class="fa-solid fa-file-medical mr-1"></i> Records
+                                    </a>
+
+                                    <!-- Prescription Link -->
+                                    {% if appt.status == 'COMPLETED' %}
+                                    <a href="/prescription/{{ appt.id }}" target="_blank" class="px-3 py-1.5 bg-teal-50 text-teal-800 font-extrabold rounded-xl text-xs border border-teal-200 hover:bg-teal-100 transition">
+                                        <i class="fa-solid fa-file-prescription mr-1"></i> Rx
+                                    </a>
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-16 text-slate-400">
+                                <i class="fa-regular fa-folder-open text-3xl mb-2"></i>
+                                <p class="text-sm font-semibold">No appointments found.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Collect Payment Modal (Remaining 90%) -->
+<div id="collectModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center relative">
+        <button onclick="closeCollectModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+
+        <h3 class="text-lg font-black text-slate-900">Collect 90% Balance</h3>
+        <p class="text-xs text-slate-500 mt-0.5" id="collectPatientLabel">Patient</p>
+
+        <div class="my-5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <span class="text-xs text-slate-400 block font-medium">Balance Amount to Collect</span>
+            <span class="text-3xl font-black text-slate-900 mt-1 block" id="collectAmountLabel">₹450.00</span>
+        </div>
+
+        <div class="text-left mb-5">
+            <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Payment Mode</label>
+            <div class="grid grid-cols-3 gap-2">
+                <label class="border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-xs py-2 rounded-xl text-center cursor-pointer flex flex-col items-center">
+                    <input type="radio" name="pay_mode" value="Cash" checked class="sr-only">
+                    <i class="fa-solid fa-money-bill-wave mb-1"></i> Cash
+                </label>
+                <label class="border-2 border-slate-200 hover:border-slate-300 font-bold text-xs py-2 rounded-xl text-center cursor-pointer flex flex-col items-center text-slate-700">
+                    <input type="radio" name="pay_mode" value="UPI" class="sr-only">
+                    <i class="fa-solid fa-qrcode mb-1"></i> UPI QR
+                </label>
+                <label class="border-2 border-slate-200 hover:border-slate-300 font-bold text-xs py-2 rounded-xl text-center cursor-pointer flex flex-col items-center text-slate-700">
+                    <input type="radio" name="pay_mode" value="Card" class="sr-only">
+                    <i class="fa-solid fa-credit-card mb-1"></i> Card
+                </label>
+            </div>
+        </div>
+
+        <button type="button" id="submitPaymentBtn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-base"></i> Collect & Dispatch WhatsApp Receipt
+        </button>
+    </div>
+</div>
+
+<!-- Reschedule 7-Day Validity Modal -->
+<div id="rescheduleModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center relative">
+        <button onclick="closeRescheduleModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <h3 class="text-lg font-black text-slate-900">7-Day Free Reschedule</h3>
+        <p class="text-xs text-slate-500 mt-0.5" id="reschedulePatientLabel">Patient</p>
+
+        <div class="bg-teal-50 text-teal-900 text-xs p-3 rounded-2xl border border-teal-200 text-left my-4 font-medium">
+            <p>10% advance is carried forward until <strong id="rescheduleValidLabel"></strong> with zero extra charges.</p>
+        </div>
+
+        <div class="space-y-3 text-left mb-5">
+            <div>
+                <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1">New Date</label>
+                <input type="date" id="newRescheduleDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1">New Slot</label>
+                <select id="newRescheduleTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-xs">
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="11:00 AM" selected>11:00 AM</option>
+                    <option value="12:00 PM">12:00 PM</option>
+                    <option value="05:00 PM">05:00 PM</option>
+                    <option value="06:00 PM">06:00 PM</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="button" id="submitRescheduleBtn" class="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-black text-sm rounded-xl shadow-lg shadow-teal-600/30 transition">
+            Confirm & Send New WhatsApp Pass
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let activeCollectId = null;
+    let activeRescheduleId = null;
+
+    async function checkinPatient(id) {
+        if (!confirm('Mark patient as Arrived and push to Doctor Queue?')) return;
+        try {
+            const res = await fetch(`/api/reception/checkin/${id}`, { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                alert(data.message);
+                window.location.reload();
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function openCollectModal(id, name, due) {
+        activeCollectId = id;
+        document.getElementById('collectPatientLabel').textContent = `Patient: ${name}`;
+        document.getElementById('collectAmountLabel').textContent = `₹${due.toFixed(2)}`;
+        document.getElementById('collectModal').classList.remove('hidden');
+    }
+
+    function closeCollectModal() {
+        document.getElementById('collectModal').classList.add('hidden');
+    }
+
+    document.getElementById('submitPaymentBtn').addEventListener('click', async () => {
+        if (!activeCollectId) return;
+        const selectedMode = document.querySelector('input[name="pay_mode"]:checked').value;
+        try {
+            const res = await fetch(`/api/reception/collect-payment/${activeCollectId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ payment_mode: selectedMode })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(`Payment collected! Invoice #${data.invoice_number} generated & sent to WhatsApp.`);
+                window.open(`/invoice/${activeCollectId}`, '_blank');
+                window.location.reload();
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+    function openRescheduleModal(id, name, validUntil) {
+        activeRescheduleId = id;
+        document.getElementById('reschedulePatientLabel').textContent = `Patient: ${name}`;
+        document.getElementById('rescheduleValidLabel').textContent = validUntil;
+        const dateInput = document.getElementById('newRescheduleDate');
+        dateInput.max = validUntil;
+        dateInput.value = validUntil;
+        document.getElementById('rescheduleModal').classList.remove('hidden');
+    }
+
+    function closeRescheduleModal() {
+        document.getElementById('rescheduleModal').classList.add('hidden');
+    }
+
+    document.getElementById('submitRescheduleBtn').addEventListener('click', async () => {
+        if (!activeRescheduleId) return;
+        const newDate = document.getElementById('newRescheduleDate').value;
+        const newTime = document.getElementById('newRescheduleTime').value;
+        try {
+            const res = await fetch(`/api/reception/reschedule/${activeRescheduleId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_date: newDate, new_time: newTime })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(data.message);
+                window.location.reload();
+            } else {
+                alert(data.message || 'Error rescheduling');
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    });
+</script>
+{% endblock %}

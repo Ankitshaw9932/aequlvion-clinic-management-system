@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Desk - {{ doctor.name }} | Aequlvion EMR{% endblock %}
+
+{% block content %}
+<div class="max-w-[1650px] mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Premium Luxury Header -->
+    <div class="luxury-gradient text-white rounded-3xl p-5 sm:p-7 mb-6 shadow-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-800 border-2 border-teal-400/40 shrink-0 shadow-lg shadow-teal-500/20">
+                {% if doctor.avatar_url %}
+                <img src="{{ doctor.avatar_url }}" alt="{{ doctor.name }}" class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-teal-400 text-3xl font-bold">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-display font-black tracking-tight text-white">{{ doctor.name }}</h1>
+                    <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-black border border-teal-500/30 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span> LIVE OPD SESSION
+                    </span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1 font-medium">
+                    {{ doctor.degree }} • <span class="text-sky-300 font-bold">{{ doctor.specialization }}</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Doctor Switcher & Fast Actions -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-slate-800/80 px-3.5 py-2 rounded-2xl border border-slate-700">
+                <span class="text-xs text-slate-400 font-medium">Switch Doctor:</span>
+                <select onchange="window.location.href='/doctor/' + this.value" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
+                    {% for doc in all_doctors %}
+                    <option value="{{ doc.id }}" class="bg-slate-900 text-white" {% if doc.id == doctor.id %}selected{% endif %}>
+                        {{ doc.name }} ({{ doc.specialization }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="bg-blue-950/60 border border-blue-500/30 px-3.5 py-2 rounded-2xl text-xs">
+                <span class="text-slate-400">Date:</span>
+                <strong class="text-sky-300 ml-1 font-mono font-bold">{{ today_str }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Doctor Grid: Queue on Left (4 cols) + EMR Workspace on Right (8 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Today's Live OPD Queue -->
+        <div class="lg:col-span-4 bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[780px]">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-users text-blue-600"></i> Today's OPD Patient Queue
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Click a patient to load their EMR</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black" id="queueCount">
+                    {{ queue|length }} Total
+                </span>
+            </div>
+
+            <!-- Scrollable Queue -->
+            <div class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2.5 space-y-1.5" id="queueContainer">
+                {% if queue %}
+                    {% for item in queue %}
+                    <div class="queue-item p-4 rounded-2xl cursor-pointer transition-all duration-200 border border-transparent hover:border-blue-200 hover:bg-blue-50/40 relative {% if loop.first %}bg-blue-50/70 border-blue-400 selected-patient shadow-sm{% endif %}"
+                         data-id="{{ item.id }}"
+                         data-patient-id="{{ item.patient_id }}"
+                         data-token="{{ item.token_number }}"
+                         data-name="{{ item.patient_name }}"
+                         data-uhid="{{ item.uhid }}"
+                         data-age="{{ item.age }}"
+                         data-gender="{{ item.gender }}"
+                         data-phone="{{ item.patient_phone }}"
+                         data-blood="{{ item.blood_group or '--' }}"
+                         data-complaint="{{ item.chief_complaint or '' }}"
+                         data-status="{{ item.status }}"
+                         data-bp="{{ item.bp or '' }}"
+                         data-pulse="{{ item.pulse or '' }}"
+                         data-weight="{{ item.weight or '' }}"
+                         data-temp="{{ item.temperature or '' }}"
+                         data-symptoms="{{ item.symptoms or '' }}"
+                         data-diagnosis="{{ item.diagnosis or '' }}">
+                        
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-flex items-center font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-950 text-white">
+                                T-{{ "%02d"|format(item.token_number) }}
+                            </span>
+
+                            <!-- Status Badge -->
+                            {% if item.status == 'ARRIVED' %}
+                            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1.5 animate-pulse">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> WAITING IN CLINIC
+                            </span>
+                            {% elif item.status == 'IN_CONSULTATION' %}
+                            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-teal-500"></span> INSIDE ROOM
+                            </span>
+                            {% elif item.status == 'COMPLETED' %}
+                            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                                <i class="fa-solid fa-check text-[9px]"></i> DONE (Rx DISPATCHED)
+                            </span>
+                            {% else %}
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                10% ADV BOOKED
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm patient-title">{{ item.patient_name }}</h4>
+                                <p class="text-[11px] text-slate-500 font-medium">{{ item.gender }}, {{ item.age }} Yrs • <span class="font-mono text-blue-600 font-bold">{{ item.uhid }}</span></p>
+                            </div>
+                            <span class="text-xs text-slate-400 font-bold font-mono">{{ item.slot_time }}</span>
+                        </div>
+
+                        {% if item.chief_complaint %}
+                        <p class="text-[11px] text-slate-600 bg-white/80 p-2 rounded-xl mt-2 line-clamp-1 border border-slate-200/60 font-medium">
+                            <span class="font-bold text-slate-500">Issue:</span> {{ item.chief_complaint }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-20 text-slate-400">
+                        <i class="fa-regular fa-clipboard text-3xl mb-2"></i>
+                        <p class="text-sm font-semibold">No patients in queue for today.</p>
+                        <a href="/book" class="inline-block mt-3 text-xs font-bold text-blue-600 hover:underline">Book an appointment &rarr;</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Consultation Workspace (EMR & Rx Prescription) -->
+        <div class="lg:col-span-8 bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[780px]" id="consultationPanel">
+            
+            {% if queue %}
+            <!-- Patient Top Bar -->
+            <div class="p-5 bg-gradient-to-r from-blue-50/70 via-white to-teal-50/40 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center font-bold shadow-md shadow-blue-500/20">
+                        <span class="text-[9px] uppercase tracking-widest text-blue-200">TOKEN</span>
+                        <span class="text-xl font-display font-black leading-none" id="activeTokenDisplay">#01</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl font-black text-slate-900" id="activePatientName">Select Patient</h2>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-200 flex items-center gap-1">
+                                <i class="fa-solid fa-lock text-[8px]"></i> 10% Slot Locked
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 font-medium">
+                            <span id="activePatientDemog">Male, 34 Yrs</span> • UHID: <span class="font-mono text-blue-600 font-bold" id="activeUhid">UHID-1001</span> • Blood: <span class="font-bold text-red-600" id="activeBlood">B+</span> • WhatsApp: <span id="activePhone" class="font-bold text-slate-800">9876543210</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a id="patientHistoryBtn" href="#" target="_blank" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs rounded-xl border border-indigo-200 transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-file-medical text-indigo-600"></i> Records & Lab Reports
+                    </a>
+                    <button type="button" id="startConsultBtn" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-door-open"></i> Call Inside Room
+                    </button>
+                    <a id="printPrescriptionLink" href="#" target="_blank" class="hidden px-4 py-2 bg-slate-900 hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-print"></i> Print Rx
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+                <!-- 1. Vitals Strip -->
+                <div>
+                    <h4 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-heart-pulse text-red-500"></i> Clinical Vitals
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Blood Pressure</label>
+                            <input type="text" id="vital_bp" placeholder="e.g. 120/80" class="w-full mt-1 px-3 py-1.5 bg-white rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Pulse (BPM)</label>
+                            <input type="number" id="vital_pulse" placeholder="e.g. 74" class="w-full mt-1 px-3 py-1.5 bg-white rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Weight (KG)</label>
+                            <input type="number" step="0.1" id="vital_weight" placeholder="e.g. 70.5" class="w-full mt-1 px-3 py-1.5 bg-white rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Temp (°F)</label>
+                            <input type="number" step="0.1" id="vital_temp" placeholder="e.g. 98.6" class="w-full mt-1 px-3 py-1.5 bg-white rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Complaints, Symptoms & Clinical Diagnosis -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Chief Complaints & Clinical Symptoms</label>
+                        <textarea id="consult_symptoms" rows="3" placeholder="e.g. Persistent dry cough, breathlessness on exertion..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-medium"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Doctor's Diagnosis</label>
+                        <textarea id="consult_diagnosis" rows="3" placeholder="e.g. Acute Bronchitis / Viral Pharyngitis..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold text-slate-900"></textarea>
+                    </div>
+                </div>
+
+                <!-- 3. Medicine Prescription Table (Rx) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-prescription text-teal-600 text-base"></i> Prescribed Medicines (Rx)
+                        </h4>
+                        <button type="button" id="addMedicineBtn" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs rounded-xl border border-blue-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Add Medicine Row
+                        </button>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                        <table class="w-full text-left text-xs" id="medicineTable">
+                            <thead class="bg-slate-100 text-slate-600 font-black uppercase text-[10px]">
+                                <tr>
+                                    <th class="py-3 px-3">Medicine & Strength</th>
+                                    <th class="py-3 px-3 w-28">Dosage</th>
+                                    <th class="py-3 px-3 w-32">Frequency</th>
+                                    <th class="py-3 px-3 w-32">Timing</th>
+                                    <th class="py-3 px-3 w-20">Days</th>
+                                    <th class="py-3 px-3 w-10 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white" id="medicineList">
+                                <tr class="med-row">
+                                    <td class="p-2">
+                                        <input type="text" placeholder="e.g. Tab Paracetamol 650mg" value="Tab Paracetamol 650mg" class="med-name w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                                    </td>
+                                    <td class="p-2">
+                                        <input type="text" placeholder="1 Tab" value="1 Tablet" class="med-dosage w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-medium">
+                                    </td>
+                                    <td class="p-2">
+                                        <select class="med-freq w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-bold">
+                                            <option value="1-0-1" selected>1-0-1 (M-N)</option>
+                                            <option value="1-1-1">1-1-1 (M-A-N)</option>
+                                            <option value="1-0-0">1-0-0 (Morning)</option>
+                                            <option value="0-0-1">0-0-1 (Night)</option>
+                                            <option value="SOS">SOS (As needed)</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2">
+                                        <select class="med-timing w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-semibold">
+                                            <option value="After Food" selected>After Food</option>
+                                            <option value="Before Food">Before Food</option>
+                                            <option value="With Water">With Water</option>
+                                        </select>
+                                    </td>
+                                    <td class="p-2">
+                                        <input type="number" value="5" class="med-duration w-full px-2.5 py-1.5 border border-slate-200 rounded-xl text-center font-black">
+                                    </td>
+                                    <td class="p-2 text-center">
+                                        <button type="button" class="text-slate-400 hover:text-red-500 remove-med-btn">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Recommended Tests & Advice -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Recommended Investigations / Lab Tests</label>
+                        <input type="text" id="consult_tests" placeholder="e.g. CBC, Serum Creatinine, Chest X-Ray (PA)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Follow-up Date</label>
+                        <input type="date" id="consult_followup" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Doctor's Advice & Precautions</label>
+                    <textarea id="consult_notes" rows="2" placeholder="e.g. Avoid oily and spicy foods, maintain hydration, review after 5 days." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-medium"></textarea>
+                </div>
+
+            </div>
+
+            <!-- Bottom Floating Action Bar -->
+            <div class="p-5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                    Saving instantly sends digital prescription PDF to patient's WhatsApp
+                </span>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="saveAndPrintBtn" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-prescription text-base"></i> Complete & Send Rx via WhatsApp
+                    </button>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Empty state -->
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
+                <div class="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center text-3xl text-slate-400 mb-3">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-700">Waiting for Patients in Queue</h3>
+                <p class="text-xs text-slate-400 max-w-sm mt-1">Patients will appear here automatically when checked in at Reception.</p>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let activeAppointmentId = null;
+
+    const queueItems = document.querySelectorAll('.queue-item');
+    const activeTokenDisplay = document.getElementById('activeTokenDisplay');
+    const activePatientName = document.getElementById('activePatientName');
+    const activePatientDemog = document.getElementById('activePatientDemog');
+    const activeUhid = document.getElementById('activeUhid');
+    const activeBlood = document.getElementById('activeBlood');
+    const activePhone = document.getElementById('activePhone');
+    
+    // Vitals
+    const vitalBp = document.getElementById('vital_bp');
+    const vitalPulse = document.getElementById('vital_pulse');
+    const vitalWeight = document.getElementById('vital_weight');
+    const vitalTemp = document.getElementById('vital_temp');
+    const consultSymptoms = document.getElementById('consult_symptoms');
+    const consultDiagnosis = document.getElementById('consult_diagnosis');
+    const consultTests = document.getElementById('consult_tests');
+    const consultFollowup = document.getElementById('consult_followup');
+    const consultNotes = document.getElementById('consult_notes');
+
+    const startConsultBtn = document.getElementById('startConsultBtn');
+    const printPrescriptionLink = document.getElementById('printPrescriptionLink');
+    const saveAndPrintBtn = document.getElementById('saveAndPrintBtn');
+
+    function selectPatient(element) {
+        queueItems.forEach(el => {
+            el.classList.remove('selected-patient', 'bg-blue-50/70', 'border-blue-400', 'shadow-sm');
+        });
+        element.classList.add('selected-patient', 'bg-blue-50/70', 'border-blue-400', 'shadow-sm');
+
+        activeAppointmentId = element.dataset.id;
+        activeTokenDisplay.textContent = `#${String(element.dataset.token).padStart(2, '0')}`;
+        activePatientName.textContent = element.dataset.name;
+        activePatientDemog.textContent = `${element.dataset.gender}, ${element.dataset.age} Yrs`;
+        activeUhid.textContent = element.dataset.uhid;
+        activeBlood.textContent = element.dataset.blood || '--';
+        activePhone.textContent = element.dataset.phone;
+
+        vitalBp.value = element.dataset.bp || '';
+        vitalPulse.value = element.dataset.pulse || '';
+        vitalWeight.value = element.dataset.weight || '';
+        vitalTemp.value = element.dataset.temp || '';
+
+        consultSymptoms.value = element.dataset.symptoms || element.dataset.complaint || '';
+        consultDiagnosis.value = element.dataset.diagnosis || '';
+
+        const patientHistoryBtn = document.getElementById('patientHistoryBtn');
+        if (patientHistoryBtn && element.dataset.patientId) {
+            patientHistoryBtn.href = `/patient/${element.dataset.patientId}/reports`;
+        }
+
+        if (element.dataset.status === 'COMPLETED') {
+            printPrescriptionLink.classList.remove('hidden');
+            printPrescriptionLink.href = `/prescription/${activeAppointmentId}`;
+        } else {
+            printPrescriptionLink.classList.add('hidden');
+        }
+    }
+
+    queueItems.forEach(item => {
+        item.addEventListener('click', () => selectPatient(item));
+    });
+
+    if (queueItems.length > 0) {
+        selectPatient(queueItems[0]);
+    }
+
+    if (startConsultBtn) {
+        startConsultBtn.addEventListener('click', async () => {
+            if (!activeAppointmentId) return;
+            try {
+                const res = await fetch(`/api/doctor/start-consultation/${activeAppointmentId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Patient called inside room (Status: In Consultation)');
+                    window.location.reload();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+    }
+
+    // Medicine Row Addition & Removal
+    const addMedicineBtn = document.getElementById('addMedicineBtn');
+    const medicineList = document.getElementById('medicineList');
+
+    if (addMedicineBtn) {
+        addMedicineBtn.addEventListener('click', () => {
+            const tr = document.createElement('tr');
+            tr.className = 'med-row';
+            tr.innerHTML = `
+                <td class="p-2">
+                    <input type="text" placeholder="Medicine Name" class="med-name w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-bold text-slate-900 focus:ring-1 focus:ring-blue-500">
+                </td>
+                <td class="p-2">
+                    <input type="text" placeholder="1 Tab" value="1 Tab" class="med-dosage w-full px-2.5 py-1.5 border border-slate-200 rounded-xl">
+                </td>
+                <td class="p-2">
+                    <select class="med-freq w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-bold">
+                        <option value="1-0-1">1-0-1 (M-N)</option>
+                        <option value="1-1-1">1-1-1 (M-A-N)</option>
+                        <option value="1-0-0">1-0-0 (Morning)</option>
+                        <option value="0-0-1">0-0-1 (Night)</option>
+                        <option value="SOS">SOS</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <select class="med-timing w-full px-2.5 py-1.5 border border-slate-200 rounded-xl font-semibold">
+                        <option value="After Food">After Food</option>
+                        <option value="Before Food">Before Food</option>
+                    </select>
+                </td>
+                <td class="p-2">
+                    <input type="number" value="5" class="med-duration w-full px-2.5 py-1.5 border border-slate-200 rounded-xl text-center font-black">
+                </td>
+                <td class="p-2 text-center">
+                    <button type="button" class="text-slate-400 hover:text-red-500 remove-med-btn">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            `;
+            medicineList.appendChild(tr);
+            attachRemoveHandlers();
+        });
+    }
+
+    function attachRemoveHandlers() {
+        document.querySelectorAll('.remove-med-btn').forEach(btn => {
+            btn.onclick = function() {
+                const row = this.closest('tr');
+                if (document.querySelectorAll('.med-row').length > 1) {
+                    row.remove();
+                } else {
+                    alert('At least one medicine row should be kept.');
+                }
+            };
+        });
+    }
+    attachRemoveHandlers();
+
+    if (saveAndPrintBtn) {
+        saveAndPrintBtn.addEventListener('click', async () => {
+            if (!activeAppointmentId) {
+                alert('Please select a patient from the queue.');
+                return;
+            }
+
+            const medicines = [];
+            document.querySelectorAll('.med-row').forEach(row => {
+                const name = row.querySelector('.med-name').value.trim();
+                if (name) {
+                    medicines.push({
+                        name: name,
+                        dosage: row.querySelector('.med-dosage').value.trim(),
+                        frequency: row.querySelector('.med-freq').value,
+                        timing: row.querySelector('.med-timing').value,
+                        duration: row.querySelector('.med-duration').value
+                    });
+                }
+            });
+
+            const payload = {
+                bp: vitalBp.value.trim(),
+                pulse: vitalPulse.value.trim(),
+                weight: vitalWeight.value.trim(),
+                temp: vitalTemp.value.trim(),
+                symptoms: consultSymptoms.value.trim(),
+                diagnosis: consultDiagnosis.value.trim(),
+                notes: consultNotes.value.trim(),
+                tests: consultTests.value.trim(),
+                follow_up: consultFollowup.value,
+                medicines: medicines
+            };
+
+            saveAndPrintBtn.disabled = true;
+            saveAndPrintBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving & Sending WhatsApp...';
+
+            try {
+                const res = await fetch(`/api/doctor/save-consultation/${activeAppointmentId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    window.open(data.prescription_url, '_blank');
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'Error saving consultation');
+                    saveAndPrintBtn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to connect to server');
+                saveAndPrintBtn.disabled = false;
+            }
+        });
+    }
+</script>
+{% endblock %}

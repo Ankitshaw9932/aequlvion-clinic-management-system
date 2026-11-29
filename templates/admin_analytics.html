@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Revenue & Analytics — Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-black uppercase tracking-wider mb-2 border border-rose-200">
+                <i class="fa-solid fa-chart-line text-rose-500"></i> Revenue & Analytics
+            </div>
+            <h1 class="text-3xl font-display font-black text-navy-950 tracking-tight">Financial Analytics Dashboard</h1>
+            <p class="text-sm text-slate-500 mt-1">Live revenue metrics, payment mode breakdown, and doctor-wise performance.</p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+            <a href="/admin/finance" class="px-4 py-2.5 bg-navy-900 text-white font-black text-xs rounded-xl shadow-md hover:bg-gold-600 transition flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Finance Settlement
+            </a>
+            <a href="/admin" class="px-4 py-2.5 bg-slate-100 text-slate-800 font-black text-xs rounded-xl border border-slate-200 hover:bg-slate-200 transition flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high"></i> Admin Panel
+            </a>
+        </div>
+    </div>
+
+    <!-- 6 KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8" id="kpiCards">
+        <div class="col-span-2 sm:col-span-3 lg:col-span-6 h-24 bg-slate-100 rounded-2xl animate-pulse"></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-black text-slate-900 text-sm">Daily Revenue (Last 30 Days)</h3>
+                    <p class="text-[11px] text-slate-400">Counter collections + advance deposits</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-chart-line text-sm"></i>
+                </div>
+            </div>
+            <div class="relative h-56"><canvas id="revenueChart"></canvas></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-black text-slate-900 text-sm">Payment Mode Split</h3>
+                    <p class="text-[11px] text-slate-400">Cash vs UPI vs Card breakdown</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i class="fa-solid fa-credit-card text-sm"></i>
+                </div>
+            </div>
+            <div class="relative h-56 flex items-center justify-center"><canvas id="paymentModeChart"></canvas></div>
+            <div class="flex items-center justify-center gap-4 mt-4 text-xs font-bold">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>Cash</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>UPI</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>Card</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor-wise Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm mb-8 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="font-black text-slate-900 text-sm">Doctor-wise Revenue Performance</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Consultation counts and revenue by specialist</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center">
+                <i class="fa-solid fa-user-doctor text-sm"></i>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider">Doctor</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider hidden sm:table-cell">Specialization</th>
+                        <th class="px-5 py-3 text-right font-black text-slate-500 uppercase tracking-wider">Consults</th>
+                        <th class="px-5 py-3 text-right font-black text-slate-500 uppercase tracking-wider">Total Revenue</th>
+                        <th class="px-5 py-3 text-right font-black text-slate-500 uppercase tracking-wider hidden md:table-cell">Counter Collected</th>
+                        <th class="px-5 py-3 text-right font-black text-slate-500 uppercase tracking-wider hidden md:table-cell">Avg/Patient</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorRevenueTable">
+                    <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading analytics...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Patient Stats + Quick Links -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-black text-slate-900 text-sm mb-4"><i class="fa-solid fa-users text-teal-500 mr-2"></i>Patient Statistics</h3>
+            <div class="space-y-4" id="patientStats">
+                <div class="h-20 bg-slate-100 rounded-xl animate-pulse"></div>
+            </div>
+        </div>
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-black text-slate-900 text-sm mb-4"><i class="fa-solid fa-link text-gold-500 mr-2"></i>Quick Navigation</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="/admin/finance" class="flex flex-col items-center gap-2 p-4 bg-gold-50 border border-gold-200 rounded-2xl hover:bg-gold-100 transition group text-center">
+                    <div class="w-10 h-10 rounded-xl bg-gold-100 group-hover:bg-gold-200 text-gold-700 flex items-center justify-center transition"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <span class="text-[11px] font-bold text-gold-800">Day Settlement</span>
+                </a>
+                <a href="/pharmacy" class="flex flex-col items-center gap-2 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl hover:bg-emerald-100 transition group text-center">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 group-hover:bg-emerald-200 text-emerald-700 flex items-center justify-center transition"><i class="fa-solid fa-capsules"></i></div>
+                    <span class="text-[11px] font-bold text-emerald-800">Pharmacy</span>
+                </a>
+                <a href="/admin/users" class="flex flex-col items-center gap-2 p-4 bg-purple-50 border border-purple-200 rounded-2xl hover:bg-purple-100 transition group text-center">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 group-hover:bg-purple-200 text-purple-700 flex items-center justify-center transition"><i class="fa-solid fa-users-gear"></i></div>
+                    <span class="text-[11px] font-bold text-purple-800">Staff Users</span>
+                </a>
+                <a href="/tv" class="flex flex-col items-center gap-2 p-4 bg-sky-50 border border-sky-200 rounded-2xl hover:bg-sky-100 transition group text-center">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 group-hover:bg-sky-200 text-sky-700 flex items-center justify-center transition"><i class="fa-solid fa-tv"></i></div>
+                    <span class="text-[11px] font-bold text-sky-800">OPD TV</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let revenueChart, paymentChart;
+async function loadAnalytics() {
+    try {
+        const [revRes, patRes] = await Promise.all([fetch('/api/analytics/revenue'), fetch('/api/analytics/patients')]);
+        const revData = await revRes.json();
+        const patData = await patRes.json();
+        renderKPICards(revData, patData);
+        renderRevenueChart(revData.daily || []);
+        renderPaymentChart(revData.totals || {});
+        renderDoctorTable(revData.by_doctor || []);
+        renderPatientStats(patData);
+    } catch(e) { console.error(e); }
+}
+function renderKPICards(rev, pat) {
+    const t = rev.totals || {}, adv = rev.advance || {}, pen = rev.pending || {};
+    const cards = [
+        { label:'Total Revenue (30d)', value:'₹'+(t.grand_total||0).toFixed(0), icon:'fa-chart-line', bg:'bg-emerald-50', text:'text-emerald-600', border:'border-emerald-200', sub:(t.total_invoices||0)+' invoices' },
+        { label:'Cash Collected', value:'₹'+(t.total_cash||0).toFixed(0), icon:'fa-money-bill-wave', bg:'bg-green-50', text:'text-green-600', border:'border-green-200', sub:'Counter cash' },
+        { label:'UPI Collected', value:'₹'+(t.total_upi||0).toFixed(0), icon:'fa-mobile-screen', bg:'bg-blue-50', text:'text-blue-600', border:'border-blue-200', sub:'Digital payments' },
+        { label:'Total Patients', value:(pat.total_patients||0)+'', icon:'fa-users', bg:'bg-teal-50', text:'text-teal-600', border:'border-teal-200', sub:'All registered' },
+        { label:"Today's OPD", value:(pat.today_appointments||0)+'', icon:'fa-calendar-day', bg:'bg-amber-50', text:'text-amber-600', border:'border-amber-200', sub:(pat.today_arrived||0)+' arrived' },
+        { label:'Pending Balance', value:'₹'+(pen.pending_amount||0).toFixed(0), icon:'fa-clock', bg:'bg-red-50', text:'text-red-600', border:'border-red-200', sub:(pen.pending_count||0)+' patients' }
+    ];
+    document.getElementById('kpiCards').innerHTML = cards.map(c=>`
+        <div class="bg-white rounded-2xl p-4 border ${c.border} shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">${c.label}</span>
+            <div class="w-8 h-8 rounded-lg ${c.bg} ${c.text} flex items-center justify-center"><i class="fa-solid ${c.icon} text-xs"></i></div></div>
+            <div class="text-2xl font-black text-slate-900">${c.value}</div>
+            <div class="text-[10px] text-slate-400 font-medium">${c.sub}</div>
+        </div>`).join('');
+}
+function renderRevenueChart(daily) {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    if (revenueChart) revenueChart.destroy();
+    revenueChart = new Chart(ctx, { type:'line', data:{
+        labels: daily.map(d=>d.day?d.day.slice(5):''),
+        datasets:[{ label:'Revenue (₹)', data:daily.map(d=>d.total||0), borderColor:'#d97706', backgroundColor:'rgba(217,119,6,0.08)', borderWidth:2.5, pointBackgroundColor:'#d97706', pointRadius:4, fill:true, tension:0.4 },
+        { label:'Cash (₹)', data:daily.map(d=>d.cash||0), borderColor:'#10b981', backgroundColor:'transparent', borderWidth:1.5, borderDash:[4,3], pointRadius:2, fill:false, tension:0.4 }]},
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10,weight:'bold'}}}},
+        scales:{ y:{ticks:{font:{size:10},callback:v=>'₹'+v},grid:{color:'#f1f5f9'}}, x:{ticks:{font:{size:9}},grid:{display:false}} } }
+    });
+}
+function renderPaymentChart(totals) {
+    const ctx = document.getElementById('paymentModeChart').getContext('2d');
+    if (paymentChart) paymentChart.destroy();
+    paymentChart = new Chart(ctx, { type:'doughnut', data:{
+        labels:['Cash','UPI','Card'],
+        datasets:[{ data:[totals.total_cash||0, totals.total_upi||0, totals.total_card||0], backgroundColor:['#10b981','#3b82f6','#8b5cf6'], borderWidth:2, borderColor:'#fff' }]},
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{display:false}} }
+    });
+}
+function renderDoctorTable(doctors) {
+    const tbody = document.getElementById('doctorRevenueTable');
+    if(!doctors.length){ tbody.innerHTML='<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">No invoice data yet. Complete some consultations to see analytics!</td></tr>'; return; }
+    tbody.innerHTML = doctors.map((d,i)=>`<tr class="border-b border-slate-50 hover:bg-slate-50/50 transition">
+        <td class="px-5 py-3.5"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-black text-xs">${i+1}</div><span class="font-bold text-slate-900">${d.doctor_name}</span></div></td>
+        <td class="px-5 py-3.5 text-slate-500 hidden sm:table-cell">${d.specialization}</td>
+        <td class="px-5 py-3.5 text-right font-black text-slate-900">${d.total_consults}</td>
+        <td class="px-5 py-3.5 text-right font-black text-emerald-600">₹${(d.total_revenue||0).toFixed(0)}</td>
+        <td class="px-5 py-3.5 text-right font-bold text-blue-600 hidden md:table-cell">₹${(d.counter_collected||0).toFixed(0)}</td>
+        <td class="px-5 py-3.5 text-right font-bold text-slate-500 hidden md:table-cell">₹${d.total_consults?(d.total_revenue/d.total_consults).toFixed(0):0}</td>
+    </tr>`).join('');
+}
+function renderPatientStats(pat) {
+    document.getElementById('patientStats').innerHTML = `<div class="grid grid-cols-2 gap-3">
+        <div class="p-3 bg-teal-50 rounded-xl border border-teal-100"><div class="text-2xl font-black text-teal-700">${pat.total_patients||0}</div><div class="text-[11px] font-bold text-teal-500">Total Registered</div></div>
+        <div class="p-3 bg-blue-50 rounded-xl border border-blue-100"><div class="text-2xl font-black text-blue-700">${pat.today_appointments||0}</div><div class="text-[11px] font-bold text-blue-500">Today's OPD</div></div>
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100"><div class="text-2xl font-black text-emerald-700">${pat.today_arrived||0}</div><div class="text-[11px] font-bold text-emerald-500">Arrived Today</div></div>
+        <div class="p-3 bg-red-50 rounded-xl border border-red-100"><div class="text-2xl font-black text-red-700">${pat.expired_bookings||0}</div><div class="text-[11px] font-bold text-red-500">Expired Slots</div></div>
+    </div>`;
+}
+document.addEventListener('DOMContentLoaded', loadAnalytics);
+setInterval(loadAnalytics, 60000);
+</script>
+{% endblock %}

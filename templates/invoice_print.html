@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - {{ inv.invoice_number }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .print-page { border: none !important; box-shadow: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="py-10">
+
+    <div class="max-w-2xl mx-auto mb-6 px-4 flex items-center justify-between no-print">
+        <a href="/reception" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-xl transition">
+            &larr; Back to Reception
+        </a>
+        <button onclick="window.print()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Print Invoice
+        </button>
+    </div>
+
+    <!-- Official Invoice Receipt -->
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 print-page">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-6 border-b border-slate-200">
+            <div>
+                <h1 class="text-xl font-black text-slate-900">AEQULVION CLINIC</h1>
+                <p class="text-xs text-slate-500">Official Payment Receipt & Tax Invoice</p>
+                <p class="text-[11px] text-slate-400 mt-1">14/2 Health Avenue, Lucknow • +91 98765 43210</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs font-mono font-bold text-blue-600">{{ inv.invoice_number }}</span>
+                <p class="text-xs text-slate-500 mt-0.5">Date: {{ inv.paid_at[:10] }}</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">PAID</span>
+            </div>
+        </div>
+
+        <!-- Billed To -->
+        <div class="grid grid-cols-2 gap-4 py-4 border-b border-slate-100 text-xs">
+            <div>
+                <span class="text-slate-400 block font-medium">Billed To:</span>
+                <strong class="text-slate-900 text-sm font-bold">{{ inv.patient_name }}</strong>
+                <p class="text-slate-500 font-mono">{{ inv.uhid }} • {{ inv.patient_phone }}</p>
+            </div>
+            <div class="text-right">
+                <span class="text-slate-400 block font-medium">Doctor / Department:</span>
+                <strong class="text-slate-900 font-bold">{{ inv.doctor_name }}</strong>
+                <p class="text-teal-600 font-semibold">{{ inv.specialization }}</p>
+            </div>
+        </div>
+
+        <!-- Line Item Table -->
+        <div class="my-6">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-bold text-[10px] border-y border-slate-200">
+                    <tr>
+                        <th class="py-2.5 px-3">Description</th>
+                        <th class="py-2.5 px-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr>
+                        <td class="py-3 px-3">
+                            <strong class="text-slate-900 font-bold">OPD Doctor Consultation Fee</strong>
+                            <p class="text-[11px] text-slate-500">Token #{{ inv.token_number }} on {{ inv.appointment_date }} ({{ inv.slot_time }})</p>
+                        </td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-900">
+                            ₹{{ "%.2f"|format(inv.total_amount) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-slate-600">
+                <span>Total Consultation Fee:</span>
+                <span class="font-bold text-slate-800">₹{{ "%.2f"|format(inv.total_amount) }}</span>
+            </div>
+            <div class="flex items-center justify-between text-emerald-700">
+                <span>10% Advance Paid Online (Slot Lock):</span>
+                <span class="font-bold">- ₹{{ "%.2f"|format(inv.advance_deducted) }}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-900 text-sm font-black pt-2 border-t border-slate-200">
+                <span>Remaining 90% Paid at Counter ({{ inv.payment_mode }}):</span>
+                <span class="text-emerald-700">₹{{ "%.2f"|format(inv.balance_paid) }}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                <span>Outstanding Balance:</span>
+                <span class="font-bold text-slate-600">₹0.00 (Cleared)</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Thank you for choosing Aequlvion Clinic.</span>
+            <span>Authorized Cashier Signature</span>
+        </div>
+
+    </div>
+
+</body>
+</html>

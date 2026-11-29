@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Records - {{ patient.name }} ({{ patient.uhid }}){% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header & Patient Demographics -->
+    <div class="bg-navy-950 text-white rounded-3xl p-6 sm:p-8 mb-8 border border-navy-800 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl sm:text-3xl font-display font-black text-white">{{ patient.name }}</h1>
+                <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-mono font-bold border border-gold-500/30">
+                    {{ patient.uhid }}
+                </span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1">
+                {{ patient.gender }}, {{ patient.age }} Years • Blood Group: <strong class="text-red-400 font-bold">{{ patient.blood_group or 'Unknown' }}</strong> • Phone: <strong class="text-emerald-400 font-mono">{{ patient.phone }}</strong>
+            </p>
+        </div>
+
+        <button onclick="document.getElementById('uploadReportModal').classList.remove('hidden')" class="px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-navy-950 font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload New Lab Report
+        </button>
+    </div>
+
+    <!-- 2 Columns: Lab Reports (Left 7) + Previous Visits History (Right 5) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Uploaded Lab Reports & Scans -->
+        <div class="lg:col-span-7 space-y-6">
+            <h3 class="text-lg font-bold text-navy-950 flex items-center gap-2">
+                <i class="fa-solid fa-file-waveform text-blue-600"></i> Lab Reports & Diagnostic Scans ({{ reports|length }})
+            </h3>
+
+            {% if reports %}
+                <div class="space-y-4">
+                    {% for r in reports %}
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl font-bold shrink-0">
+                                    {% if r.report_type == 'Blood Test' %}
+                                    <i class="fa-solid fa-vial"></i>
+                                    {% elif r.report_type == 'X-Ray' %}
+                                    <i class="fa-solid fa-x-ray"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-file-medical"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-navy-950 text-sm">{{ r.title }}</h4>
+                                    <span class="text-[11px] text-slate-400 font-medium">{{ r.report_type }} • Uploaded: {{ r.uploaded_at[:10] }}</span>
+                                </div>
+                            </div>
+
+                            <a href="{{ r.file_url }}" target="_blank" class="px-3.5 py-1.5 bg-navy-900 hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition shadow-sm shrink-0">
+                                View Scan &rarr;
+                            </a>
+                        </div>
+
+                        {% if r.notes %}
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs text-slate-700">
+                            <strong>Pathologist/Doctor Notes:</strong> {{ r.notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 text-slate-400">
+                    <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+                    <p class="text-sm font-semibold">No lab reports uploaded for this patient yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Previous OPD Visits -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-lg font-bold text-navy-950 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-gold-600"></i> Past OPD Visits ({{ visits|length }})
+            </h3>
+
+            <div class="divide-y divide-slate-100">
+                {% for v in visits %}
+                <div class="py-3.5 text-xs space-y-1">
+                    <div class="flex items-center justify-between font-bold">
+                        <span class="text-navy-950">{{ v.appointment_date }}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">Token #{{ v.token_number }}</span>
+                    </div>
+                    <p class="text-blue-700 font-semibold">{{ v.doctor_name }}</p>
+                    {% if v.diagnosis %}
+                    <p class="text-slate-500"><strong class="text-slate-700">Diagnosis:</strong> {{ v.diagnosis }}</p>
+                    {% endif %}
+                    <div class="pt-1 flex items-center gap-2">
+                        <a href="/prescription/{{ v.id }}" target="_blank" class="text-teal-700 font-bold hover:underline">Prescription Rx</a>
+                        <span>•</span>
+                        <a href="/invoice/{{ v.id }}" target="_blank" class="text-slate-600 font-bold hover:underline">Invoice Bill</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Upload Report Modal -->
+<div id="uploadReportModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-md w-full p-8 shadow-2xl border border-slate-200 relative text-left">
+        <button onclick="document.getElementById('uploadReportModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h3 class="text-xl font-black text-navy-950">Attach Lab / Scan Report</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Upload report URL and clinical findings.</p>
+
+        <form action="/api/patient/{{ patient.id }}/reports/add" method="POST" class="mt-6 space-y-4 text-xs">
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Report Title *</label>
+                <input type="text" name="title" required placeholder="e.g. Complete Blood Count (CBC) / Chest X-Ray" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Report Category</label>
+                <select name="report_type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+                    <option value="Blood Test">Blood Test</option>
+                    <option value="X-Ray">X-Ray</option>
+                    <option value="MRI">MRI Scan</option>
+                    <option value="USG">Ultrasound (USG)</option>
+                    <option value="ECG">ECG / Cardiac</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Report Document / Image Link *</label>
+                <input type="url" name="file_url" required value="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=800&fit=crop" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-[11px]">
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Findings / Summary Notes</label>
+                <textarea name="notes" rows="2" placeholder="e.g. Normal values, no significant abnormalities..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-navy-900 hover:bg-gold-600 text-white font-black rounded-xl shadow-lg transition mt-2">
+                Attach Report to Patient File
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,732 @@
+{% extends "base.html" %}
+
+{% block title %}Pharmacy & Medicine Inventory - Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black uppercase tracking-wider mb-2 border border-emerald-200">
+                <i class="fa-solid fa-pills text-emerald-600"></i> Pharmacy & Dispensary Portal
+            </div>
+            <h1 class="text-3xl font-display font-black text-navy-950 tracking-tight">Medicine Stock & Dispensary</h1>
+            <p class="text-sm text-slate-500 mt-1">Manage pharmaceutical inventory, track batch expiries, and dispense prescriptions.</p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+            <button onclick="document.getElementById('quickBillModal').classList.remove('hidden')"
+                    class="px-4 py-2.5 bg-gold-600 hover:bg-gold-700 text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-white"></i> Quick Bill
+            </button>
+            <button onclick="document.getElementById('addMedModal').classList.remove('hidden')"
+                    class="px-5 py-2.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-plus text-gold-400"></i> Add New Medicine
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Medicines in Stock</span>
+                <h3 class="text-2xl font-black text-navy-950 mt-1">{{ total_items }} Formulations</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Low Stock Warnings</span>
+                <h3 class="text-2xl font-black text-amber-600 mt-1">{{ low_stock_count }} Formulations</h3>
+                <span class="text-[10px] text-amber-700 font-bold">Needs immediate reorder</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Inventory Status</span>
+                <h3 class="text-2xl font-black text-emerald-600 mt-1">100% Verified</h3>
+                <span class="text-[10px] text-emerald-700 font-bold">FEFO (First Expiry First Out)</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-shield-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PRESCRIPTION FILL SECTION ===== -->
+    <div class="bg-white rounded-2xl border border-blue-200 shadow-sm mb-6">
+        <div class="p-5 border-b border-blue-100 flex items-center justify-between">
+            <h3 class="font-black text-navy-950 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-file-prescription text-blue-600"></i> Prescription Fill
+            </h3>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Search patient → auto-load doctor's Rx</span>
+        </div>
+        <div class="p-5">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="rxSearch" placeholder="Search patient name or appointment ID..."
+                           oninput="searchPrescription(this.value)"
+                           class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <button onclick="searchPrescription(document.getElementById('rxSearch').value)"
+                        class="px-4 py-2.5 bg-blue-700 text-white font-black text-xs rounded-xl hover:bg-blue-800 transition">
+                    Load Prescription
+                </button>
+            </div>
+
+            <!-- Prescription Results -->
+            <div id="rxResults" class="hidden">
+                <div id="rxPatientInfo" class="mb-4 p-4 bg-blue-50 rounded-xl border border-blue-200 text-xs"></div>
+                <div id="rxMedicineList" class="space-y-2 mb-4"></div>
+                <button onclick="addRxToCart()" id="addRxBtn"
+                        class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition hidden">
+                    <i class="fa-solid fa-cart-plus mr-1"></i> Add All Rx Medicines to Bill Cart
+                </button>
+            </div>
+            <div id="rxLoading" class="hidden text-center py-6 text-slate-400 text-xs">
+                <div class="animate-spin inline-block w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full mb-2"></div>
+                <p>Searching prescription...</p>
+            </div>
+            <div id="rxEmpty" class="hidden text-center py-6 text-slate-400 text-xs">
+                <i class="fa-regular fa-file-lines text-2xl mb-2 block"></i>
+                No prescription found for that patient/appointment.
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+        <form method="GET" action="/pharmacy" class="flex items-center gap-3 flex-1 max-w-lg">
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ search }}" placeholder="Search by medicine name, brand, or batch number..."
+                       class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <button type="submit" class="px-4 py-2.5 bg-navy-900 text-white font-bold text-xs rounded-xl hover:bg-slate-800 transition">Search</button>
+            {% if search or category %}
+            <a href="/pharmacy" class="px-3 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition">Clear</a>
+            {% endif %}
+        </form>
+
+        <div class="flex items-center gap-2 text-xs flex-wrap">
+            <span class="font-bold text-slate-500 uppercase">Category:</span>
+            <a href="/pharmacy" class="px-3 py-1.5 rounded-xl font-bold {% if not category %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">All</a>
+            <a href="/pharmacy?category=Tablet" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Tablet' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Tablets</a>
+            <a href="/pharmacy?category=Syrup" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Syrup' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Syrups</a>
+            <a href="/pharmacy?category=Injection" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Injection' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Injections</a>
+            <a href="/pharmacy?category=Ointment" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Ointment' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Ointments</a>
+        </div>
+    </div>
+
+    <!-- ===== VIEW TOGGLE: Table / Cards ===== -->
+    <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-slate-500 uppercase">{{ medicines|length }} formulations</span>
+        <div class="flex items-center gap-2">
+            <button onclick="setView('table')" id="btnTableView"
+                    class="px-3 py-1.5 text-xs font-bold rounded-lg bg-navy-900 text-white transition">
+                <i class="fa-solid fa-table"></i> Table
+            </button>
+            <button onclick="setView('cards')" id="btnCardsView"
+                    class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 transition">
+                <i class="fa-solid fa-grip"></i> Cards
+            </button>
+        </div>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div id="tableView" class="bg-white rounded-[32px] border border-slate-200 shadow-sm overflow-hidden mb-8">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-navy-950 text-base flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-emerald-600"></i> Formulations in Stock ({{ medicines|length }})
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-black uppercase text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="py-3.5 px-5">Medicine & Strength</th>
+                        <th class="py-3.5 px-5">Category</th>
+                        <th class="py-3.5 px-5">Batch No</th>
+                        <th class="py-3.5 px-5">Stock Quantity</th>
+                        <th class="py-3.5 px-5">Unit Price</th>
+                        <th class="py-3.5 px-5">Expiry Date</th>
+                        <th class="py-3.5 px-5 text-right">Quick Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for med in medicines %}
+                    {% set today = today_date %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-5">
+                            <strong class="text-sm font-bold text-navy-950 block">{{ med.name }}</strong>
+                        </td>
+                        <td class="py-3.5 px-5 font-semibold text-slate-700">{{ med.category }}</td>
+                        <td class="py-3.5 px-5 font-mono text-slate-500 font-bold">{{ med.batch_no }}</td>
+                        <td class="py-3.5 px-5">
+                            {% if med.stock_quantity <= med.reorder_level %}
+                            <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-black text-xs">
+                                {{ med.stock_quantity }} (LOW STOCK)
+                            </span>
+                            {% else %}
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+                                {{ med.stock_quantity }} Units
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-5 font-black text-navy-950 text-sm">₹{{ "%.2f"|format(med.unit_price) }}</td>
+                        <td class="py-3.5 px-5">
+                            <span class="font-mono font-medium
+                                {% if med.expiry_date and med.expiry_date < today %}text-red-700 bg-red-50 px-2 py-0.5 rounded font-black
+                                {% elif med.expiry_date and (med.expiry_date|string < (today|string)) %}text-slate-600
+                                {% else %}text-slate-600{% endif %}"
+                                data-expiry="{{ med.expiry_date }}">
+                                {{ med.expiry_date }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right flex items-center justify-end gap-2">
+                            <button onclick="openEditModal({{ med.id }}, '{{ med.name|replace("'", "\\'") }}', '{{ med.category }}', '{{ med.batch_no }}', {{ med.stock_quantity }}, {{ med.unit_price }}, '{{ med.expiry_date }}', {{ med.reorder_level }})"
+                                    class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition" title="Edit Formulation">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <form action="/api/pharmacy/delete/{{ med.id }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to remove {{ med.name }} from inventory?');">
+                                <button type="submit" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs transition" title="Delete Medicine">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                            <button onclick="dispenseSingle({{ med.id }}, '{{ med.name|replace("'", "\\'") }}', {{ med.unit_price }})"
+                                    class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                                Dispense &rarr;
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile Card View (hidden by default, toggled) -->
+    <div id="cardsView" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        {% for med in medicines %}
+        <div class="bg-white rounded-2xl border shadow-sm p-5 flex flex-col gap-3
+            {% if med.stock_quantity <= med.reorder_level %}border-red-200{% else %}border-slate-200{% endif %}">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h4 class="font-black text-navy-950 text-sm">{{ med.name }}</h4>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">{{ med.category }}</span>
+                </div>
+                <span class="font-black text-navy-950 text-sm">₹{{ "%.2f"|format(med.unit_price) }}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <div>
+                    <span class="text-slate-400 font-bold uppercase block">Batch</span>
+                    <span class="font-mono font-bold text-slate-700">{{ med.batch_no }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-bold uppercase block">Stock</span>
+                    {% if med.stock_quantity <= med.reorder_level %}
+                    <span class="font-black text-red-700">{{ med.stock_quantity }} ⚠ LOW</span>
+                    {% else %}
+                    <span class="font-black text-emerald-700">{{ med.stock_quantity }} units</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Expiry Color Coding -->
+            <div class="expiry-badge text-[10px] font-bold px-2 py-1 rounded-lg" data-expiry="{{ med.expiry_date }}">
+                <i class="fa-regular fa-calendar mr-1"></i> Expiry: {{ med.expiry_date }}
+            </div>
+
+            <button onclick="dispenseSingle({{ med.id }}, '{{ med.name }}', {{ med.unit_price }})"
+                    class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition">
+                Dispense &rarr;
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Add Medicine Modal -->
+<div id="addMedModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-lg w-full p-8 shadow-2xl border border-slate-200 relative text-left max-h-[90vh] overflow-y-auto">
+        <button onclick="document.getElementById('addMedModal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h3 class="text-xl font-black text-navy-950">Add Medicine to Stock</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Enter formulation, batch details, and pricing.</p>
+
+        <form action="/api/pharmacy/add" method="POST" class="mt-6 space-y-4 text-xs">
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Medicine Name & Formulation *</label>
+                <input type="text" name="name" required placeholder="e.g. Tab Amoxicillin 500mg"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Category</label>
+                    <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+                        <option value="Tablet">Tablet</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Ointment">Ointment</option>
+                        <option value="Drops">Drops</option>
+                        <option value="Capsule">Capsule</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Batch Number</label>
+                    <input type="text" name="batch_no" placeholder="e.g. BTH-902"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Stock Qty *</label>
+                    <input type="number" name="stock_quantity" value="100" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Unit Price (₹) *</label>
+                    <input type="number" step="0.5" name="unit_price" value="15.0" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Reorder Level</label>
+                    <input type="number" name="reorder_level" value="20"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Expiry Date *</label>
+                <input type="date" name="expiry_date" value="2028-12-31" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-lg transition mt-2">
+                Save Formulation to Stock
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Medicine Modal -->
+<div id="editMedModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-lg w-full p-8 shadow-2xl border border-slate-200 relative text-left max-h-[90vh] overflow-y-auto">
+        <button onclick="document.getElementById('editMedModal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h3 class="text-xl font-black text-navy-950">Edit Medicine Formulation</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Update stock levels, unit pricing, or batch expiry.</p>
+
+        <form id="editMedForm" method="POST" class="mt-6 space-y-4 text-xs">
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Medicine Name & Formulation *</label>
+                <input type="text" name="name" id="edit_name" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Category</label>
+                    <select name="category" id="edit_category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold">
+                        <option value="Tablet">Tablet</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Ointment">Ointment</option>
+                        <option value="Drops">Drops</option>
+                        <option value="Capsule">Capsule</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Batch Number</label>
+                    <input type="text" name="batch_no" id="edit_batch"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Stock Qty *</label>
+                    <input type="number" name="stock_quantity" id="edit_stock" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Unit Price (₹) *</label>
+                    <input type="number" step="0.5" name="unit_price" id="edit_price" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 uppercase mb-1">Reorder Level</label>
+                    <input type="number" name="reorder_level" id="edit_reorder"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 uppercase mb-1">Expiry Date *</label>
+                <input type="date" name="expiry_date" id="edit_expiry" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-lg transition mt-2">
+                Update Formulation in Inventory
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== QUICK BILL MODAL ===== -->
+<div id="quickBillModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-2xl w-full p-8 shadow-2xl border border-slate-200 relative text-left max-h-[90vh] overflow-y-auto">
+        <button onclick="document.getElementById('quickBillModal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h3 class="text-xl font-black text-navy-950 flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-gold-500"></i> Quick Medicine Bill
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-5">Select medicines and quantities to generate a bill instantly.</p>
+
+        <!-- Bill Cart -->
+        <div id="billCart" class="space-y-2 mb-5 max-h-64 overflow-y-auto">
+            <p class="text-xs text-slate-400 text-center py-4" id="cartEmpty">No medicines added yet. Use the selector below.</p>
+        </div>
+
+        <!-- Bill Total -->
+        <div class="flex items-center justify-between p-4 bg-navy-50 rounded-xl border border-navy-200 mb-5">
+            <span class="font-black text-navy-950 text-sm">Bill Total:</span>
+            <span class="font-black text-navy-950 text-xl" id="billTotal">₹0.00</span>
+        </div>
+
+        <!-- Medicine Selector -->
+        <div class="border border-slate-200 rounded-xl p-4">
+            <h4 class="font-black text-sm text-navy-950 mb-3">Add Medicine to Cart</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Medicine</label>
+                    <select id="quickMedSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold">
+                        <option value="">-- Select Medicine --</option>
+                        {% for med in medicines %}
+                        <option value="{{ med.id }}" data-name="{{ med.name }}" data-price="{{ med.unit_price }}" data-stock="{{ med.stock_quantity }}">
+                            {{ med.name }} (₹{{ "%.2f"|format(med.unit_price) }}) — {{ med.stock_quantity }} left
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Quantity</label>
+                    <input type="number" id="quickMedQty" value="1" min="1"
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold">
+                </div>
+            </div>
+            <button onclick="addToCart()" class="mt-3 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add to Cart
+            </button>
+        </div>
+
+        <div class="flex gap-3 mt-5">
+            <button onclick="generateQuickBill()" class="flex-1 py-3 bg-navy-900 hover:bg-gold-600 text-white font-black text-sm rounded-xl transition">
+                <i class="fa-solid fa-file-invoice mr-2"></i> Generate Bill
+            </button>
+            <button onclick="clearCart()" class="px-5 py-3 bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 font-black text-xs rounded-xl transition">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ===== EXPIRY COLOR CODING =====
+    function colorCodeExpiry() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const thirtyDays = new Date(today);
+        thirtyDays.setDate(thirtyDays.getDate() + 30);
+
+        // Table rows
+        document.querySelectorAll('[data-expiry]').forEach(el => {
+            const expDate = new Date(el.dataset.expiry);
+            if (isNaN(expDate)) return;
+
+            if (expDate < today) {
+                el.classList.add('text-red-700', 'bg-red-50', 'rounded', 'px-2', 'py-0.5', 'font-black');
+                el.title = 'EXPIRED';
+            } else if (expDate <= thirtyDays) {
+                el.classList.add('text-amber-700', 'bg-amber-50', 'rounded', 'px-2', 'py-0.5', 'font-black');
+                el.title = 'Expiring within 30 days';
+            } else {
+                el.classList.add('text-emerald-700');
+            }
+        });
+
+        // Cards
+        document.querySelectorAll('.expiry-badge').forEach(el => {
+            const expDate = new Date(el.dataset.expiry);
+            if (isNaN(expDate)) return;
+
+            if (expDate < today) {
+                el.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-200');
+            } else if (expDate <= thirtyDays) {
+                el.classList.add('bg-amber-100', 'text-amber-800', 'border', 'border-amber-200');
+            } else {
+                el.classList.add('bg-emerald-100', 'text-emerald-800', 'border', 'border-emerald-200');
+            }
+        });
+    }
+
+    // ===== VIEW TOGGLE =====
+    function setView(view) {
+        const tableView = document.getElementById('tableView');
+        const cardsView = document.getElementById('cardsView');
+        const btnT = document.getElementById('btnTableView');
+        const btnC = document.getElementById('btnCardsView');
+
+        if (view === 'table') {
+            tableView.classList.remove('hidden');
+            cardsView.classList.add('hidden');
+            btnT.classList.replace('bg-slate-100', 'bg-navy-900');
+            btnT.classList.replace('text-slate-700', 'text-white');
+            btnC.classList.replace('bg-navy-900', 'bg-slate-100');
+            btnC.classList.replace('text-white', 'text-slate-700');
+        } else {
+            tableView.classList.add('hidden');
+            cardsView.classList.remove('hidden');
+            btnC.classList.replace('bg-slate-100', 'bg-navy-900');
+            btnC.classList.replace('text-slate-700', 'text-white');
+            btnT.classList.replace('bg-navy-900', 'bg-slate-100');
+            btnT.classList.replace('text-white', 'text-slate-700');
+        }
+    }
+
+    // Auto-switch to cards on mobile
+    if (window.innerWidth < 640) setView('cards');
+
+    // ===== DISPENSE SINGLE =====
+    async function dispenseSingle(id, name, price) {
+        const qty = prompt(`Dispense ${name}:\nEnter Quantity:`, "1");
+        if (!qty || isNaN(qty) || parseInt(qty) <= 0) return;
+
+        try {
+            const res = await fetch('/api/pharmacy/dispense', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: [{ id: id, qty: parseInt(qty) }] })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(`✅ Dispensed ${qty} units of ${name}.\nTotal Bill: ₹${data.total_amount.toFixed(2)}`);
+                window.location.reload();
+            } else {
+                alert(data.message || 'Error dispensing');
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    // ===== QUICK BILL CART =====
+    let cartItems = [];
+
+    function addToCart() {
+        const sel = document.getElementById('quickMedSelect');
+        const qty = parseInt(document.getElementById('quickMedQty').value);
+        const opt = sel.options[sel.selectedIndex];
+
+        if (!sel.value) { alert('Please select a medicine.'); return; }
+        if (!qty || qty < 1) { alert('Enter valid quantity.'); return; }
+
+        const existing = cartItems.find(i => i.id === sel.value);
+        if (existing) {
+            existing.qty += qty;
+        } else {
+            cartItems.push({
+                id: sel.value,
+                name: opt.dataset.name,
+                price: parseFloat(opt.dataset.price),
+                stock: parseInt(opt.dataset.stock),
+                qty: qty
+            });
+        }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        cartItems = cartItems.filter(i => i.id !== id);
+        renderCart();
+    }
+
+    function renderCart() {
+        const container = document.getElementById('billCart');
+        const emptyMsg = document.getElementById('cartEmpty');
+        const totalEl = document.getElementById('billTotal');
+
+        if (cartItems.length === 0) {
+            container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4" id="cartEmpty">No medicines added yet.</p>';
+            totalEl.textContent = '₹0.00';
+            return;
+        }
+
+        let total = 0;
+        container.innerHTML = cartItems.map(item => {
+            const sub = item.price * item.qty;
+            total += sub;
+            return `
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                <div>
+                    <span class="font-black text-navy-950">${item.name}</span>
+                    <span class="text-slate-500 ml-2">${item.qty} × ₹${item.price.toFixed(2)}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="font-black text-navy-950">₹${sub.toFixed(2)}</span>
+                    <button onclick="removeFromCart('${item.id}')" class="text-red-500 hover:text-red-700">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+        totalEl.textContent = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    }
+
+    function clearCart() {
+        cartItems = [];
+        renderCart();
+    }
+
+    async function generateQuickBill() {
+        if (cartItems.length === 0) { alert('Cart is empty.'); return; }
+
+        try {
+            const res = await fetch('/api/pharmacy/dispense', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cartItems.map(i => ({ id: i.id, qty: i.qty })) })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(`✅ Bill generated successfully!\nTotal: ₹${data.total_amount.toFixed(2)}\n\nStock updated.`);
+                clearCart();
+                document.getElementById('quickBillModal').classList.add('hidden');
+                window.location.reload();
+            } else {
+                alert(data.message || 'Error generating bill');
+            }
+        } catch (err) {
+            alert('Network error: ' + err.message);
+        }
+    }
+
+    // ===== PRESCRIPTION FILL =====
+    let rxSearchTimeout;
+
+    function searchPrescription(query) {
+        clearTimeout(rxSearchTimeout);
+        if (!query || query.length < 2) return;
+
+        rxSearchTimeout = setTimeout(async () => {
+            document.getElementById('rxLoading').classList.remove('hidden');
+            document.getElementById('rxResults').classList.add('hidden');
+            document.getElementById('rxEmpty').classList.add('hidden');
+
+            try {
+                const res = await fetch(`/api/appointments/prescription?q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+
+                document.getElementById('rxLoading').classList.add('hidden');
+
+                if (!data.prescription || !data.medicines || data.medicines.length === 0) {
+                    document.getElementById('rxEmpty').classList.remove('hidden');
+                    return;
+                }
+
+                // Show patient info
+                document.getElementById('rxPatientInfo').innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <span class="font-black text-navy-950">Patient: ${data.patient_name}</span>
+                            <span class="text-slate-500 ml-3">Dr. ${data.doctor_name}</span>
+                        </div>
+                        <div class="text-slate-400">Apt: ${data.appointment_id} · ${data.date}</div>
+                    </div>`;
+
+                // Show medicines from prescription
+                const medHtml = data.medicines.map(m => `
+                    <div class="flex items-center justify-between p-3 border border-blue-100 bg-blue-50/50 rounded-xl text-xs">
+                        <div>
+                            <span class="font-black text-navy-950">${m.name}</span>
+                            <span class="text-slate-500 ml-2">${m.dosage || ''} × ${m.days || ''} days</span>
+                        </div>
+                        <span class="font-bold text-blue-700">Qty: ${m.quantity || '—'}</span>
+                    </div>`).join('');
+
+                document.getElementById('rxMedicineList').innerHTML = medHtml;
+                document.getElementById('addRxBtn').classList.remove('hidden');
+
+                // Store rx data for cart
+                window._rxData = data;
+
+                document.getElementById('rxResults').classList.remove('hidden');
+            } catch (err) {
+                document.getElementById('rxLoading').classList.add('hidden');
+                document.getElementById('rxEmpty').classList.remove('hidden');
+            }
+        }, 400);
+    }
+
+    function addRxToCart() {
+        if (!window._rxData || !window._rxData.medicines) return;
+
+        window._rxData.medicines.forEach(m => {
+            if (m.inventory_id) {
+                cartItems.push({
+                    id: String(m.inventory_id),
+                    name: m.name,
+                    price: m.unit_price || 0,
+                    qty: m.quantity || 1
+                });
+            }
+        });
+
+        renderCart();
+        document.getElementById('quickBillModal').classList.remove('hidden');
+        alert('Prescription medicines added to Quick Bill cart!');
+    }
+
+    function openEditModal(id, name, category, batch, stock, price, expiry, reorder) {
+        document.getElementById('editMedForm').action = '/api/pharmacy/edit/' + id;
+        document.getElementById('edit_name').value = name;
+        document.getElementById('edit_category').value = category;
+        document.getElementById('edit_batch').value = batch;
+        document.getElementById('edit_stock').value = stock;
+        document.getElementById('edit_price').value = price;
+        document.getElementById('edit_expiry').value = expiry;
+        document.getElementById('edit_reorder').value = reorder;
+        document.getElementById('editMedModal').classList.remove('hidden');
+    }
+
+    // Init
+    colorCodeExpiry();
+</script>
+{% endblock %}

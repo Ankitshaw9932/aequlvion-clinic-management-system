@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting Room OPD TV Display - Aequlvion Clinic</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #061324; color: #fff; }
+        .font-display { font-family: 'Outfit', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-6 sm:p-10 select-none overflow-hidden">
+
+    <!-- Top TV Bar: Clinic Brand & Live Digital Clock -->
+    <header class="flex items-center justify-between pb-6 border-b border-slate-800">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-3xl bg-blue-600 text-white flex items-center justify-center text-3xl font-black shadow-xl shadow-blue-600/30">
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-display font-black tracking-tight text-white flex items-center gap-3">
+                    AEQULVION CLINIC
+                    <span class="text-xs font-black px-3 py-1 bg-amber-500 text-slate-950 rounded-full uppercase tracking-widest">
+                        LIVE OPD QUEUE
+                    </span>
+                </h1>
+                <p class="text-xs text-slate-400 font-medium">Smart Patient Calling & Token Management System</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <button id="enableAudioBtn" onclick="toggleAudio()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition flex items-center gap-2 shadow-lg">
+                <i class="fa-solid fa-volume-high" id="audioIcon"></i>
+                <span id="audioText">Voice Call: ON</span>
+            </button>
+
+            <div class="text-right">
+                <div class="text-3xl font-mono font-black text-amber-400 tracking-wider" id="liveClock">
+                    {{ now_time }}
+                </div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider" id="liveDate">
+                    {{ today_str }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main TV Grid: Huge NOW SERVING on Left (7 cols) + UP NEXT Queue on Right (5 cols) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-8 flex-1 items-stretch">
+        
+        <!-- Left: NOW CALLING / INSIDE CONSULTATION ROOM -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 to-blue-950/80 rounded-[40px] p-8 sm:p-12 border-2 border-blue-500/40 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-emerald-400 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                        NOW SERVING IN ROOM
+                    </span>
+                    <span class="text-xs font-mono font-bold text-slate-400" id="currentRoomDisplay">
+                        {{ current_serving.room_number if current_serving else 'Room 1' }}
+                    </span>
+                </div>
+
+                <!-- Big Token Callout -->
+                <div class="my-8 text-center sm:text-left">
+                    <span class="text-sm font-black text-slate-400 uppercase tracking-widest block">TOKEN NUMBER</span>
+                    <div class="text-7xl sm:text-9xl font-display font-black text-white tracking-tight my-2" id="nowServingToken">
+                        {% if current_serving %}
+                        #{{ "%02d"|format(current_serving.token_number) }}
+                        {% else %}
+                        #--
+                        {% endif %}
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-amber-300 mt-2 truncate" id="nowServingPatient">
+                        {{ current_serving.patient_name if current_serving else 'Waiting for Doctor to Call...' }}
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Doctor In-Charge Details -->
+            <div class="bg-slate-950/80 p-5 rounded-3xl border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <div>
+                        <strong class="text-base font-bold text-white block" id="nowServingDoctor">
+                            {{ current_serving.doctor_name if current_serving else 'Doctor Desk' }}
+                        </strong>
+                        <span class="text-xs text-blue-300" id="nowServingSpec">
+                            {{ current_serving.specialization if current_serving else 'Consultation in Progress' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-bold text-slate-400 block">Consultation Room</span>
+                    <strong class="text-sm font-mono text-emerald-400 font-black">
+                        {{ current_serving.room_number if current_serving else 'Room 1' }}
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: NEXT IN LINE / UPCOMING QUEUE -->
+        <div class="lg:col-span-5 bg-slate-900/90 rounded-[40px] p-8 border border-slate-800 shadow-xl flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+                    <h3 class="text-sm font-black uppercase tracking-widest text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-base"></i> NEXT IN QUEUE (WAITING)
+                    </h3>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300" id="waitingCount">
+                        {{ waiting_queue|length }} Waiting
+                    </span>
+                </div>
+
+                <!-- Next Tokens List -->
+                <div class="space-y-3" id="waitingListContainer">
+                    {% if waiting_queue %}
+                        {% for item in waiting_queue %}
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between hover:border-slate-700 transition">
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-lg font-black px-3 py-1 rounded-xl bg-blue-600/30 text-blue-300 border border-blue-500/40">
+                                    #{{ "%02d"|format(item.token_number) }}
+                                </span>
+                                <div>
+                                    <strong class="text-sm font-bold text-white block">{{ item.patient_name }}</strong>
+                                    <span class="text-[11px] text-slate-400">{{ item.doctor_name }}</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                WAITING
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="py-16 text-center text-slate-500">
+                            <i class="fa-solid fa-chair text-3xl mb-2"></i>
+                            <p class="text-sm font-semibold">No patients waiting in queue right now.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800/80 text-center text-xs text-slate-400 font-medium">
+                Please keep your Token Pass ready when your number is called.
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Ticker -->
+    <footer class="bg-slate-950 py-3 px-6 rounded-2xl border border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <div class="flex items-center gap-2 text-amber-400 font-bold">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Aequlvion Health Notice:</span>
+        </div>
+        <div class="truncate max-w-3xl">
+            10% Advance Deposit guarantees your queue priority • 7-Day Flexibility Policy Active • Free WiFi: Aequlvion_Guest
+        </div>
+        <div class="text-emerald-400 font-bold font-mono">
+            ● SYSTEM ACTIVE
+        </div>
+    </footer>
+
+    <!-- Audio Speech Script & Live Polling -->
+    <script>
+        let voiceEnabled = true;
+        let lastCalledToken = "{{ current_serving.token_number if current_serving else '' }}";
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+
+        function toggleAudio() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('audioText');
+            const icon = document.getElementById('audioIcon');
+            if (voiceEnabled) {
+                btn.textContent = 'Voice Call: ON';
+                icon.className = 'fa-solid fa-volume-high';
+            } else {
+                btn.textContent = 'Voice Call: MUTED';
+                icon.className = 'fa-solid fa-volume-xmark text-red-400';
+            }
+        }
+
+        function speakAnnouncement(token, name, room) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            const text = `Token number ${token}, ${name}, please proceed to ${room || 'Room 1'}.`;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Poll for real-time queue changes every 4 seconds
+        async function pollQueueStatus() {
+            try {
+                const res = await fetch('/api/tv/status');
+                const data = await res.json();
+                
+                // Update Current Serving
+                const tokenEl = document.getElementById('nowServingToken');
+                const patientEl = document.getElementById('nowServingPatient');
+                const doctorEl = document.getElementById('nowServingDoctor');
+                const roomEl = document.getElementById('currentRoomDisplay');
+
+                if (data.current) {
+                    const newToken = String(data.current.token_number).padStart(2, '0');
+                    tokenEl.textContent = `#${newToken}`;
+                    patientEl.textContent = data.current.patient_name;
+                    doctorEl.textContent = data.current.doctor_name;
+                    roomEl.textContent = data.current.room_number || 'Room 1';
+
+                    // If a new patient was called, announce with voice!
+                    if (lastCalledToken !== String(data.current.token_number)) {
+                        lastCalledToken = String(data.current.token_number);
+                        speakAnnouncement(newToken, data.current.patient_name, data.current.room_number);
+                    }
+                } else {
+                    tokenEl.textContent = '#--';
+                    patientEl.textContent = 'Waiting for Doctor to Call...';
+                }
+
+                // Update Waiting list
+                const waitingContainer = document.getElementById('waitingListContainer');
+                const countBadge = document.getElementById('waitingCount');
+                countBadge.textContent = `${data.waiting.length} Waiting`;
+
+                if (data.waiting.length > 0) {
+                    waitingContainer.innerHTML = data.waiting.map(item => `
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-lg font-black px-3 py-1 rounded-xl bg-blue-600/30 text-blue-300 border border-blue-500/40">
+                                    #${String(item.token_number).padStart(2, '0')}
+                                </span>
+                                <div>
+                                    <strong class="text-sm font-bold text-white block">${item.patient_name}</strong>
+                                    <span class="text-[11px] text-slate-400">${item.doctor_name}</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                WAITING
+                            </span>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        setInterval(pollQueueStatus, 4000);
+    </script>
+</body>
+</html>

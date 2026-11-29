@@ -1,0 +1,22 @@
+{
+  "name": "Aequlvion Clinic Management",
+  "short_name": "Aequlvion",
+  "description": "Smart OPD, Doctor EMR, Pharmacy & Live Waiting Room Display",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#061324",
+  "theme_color": "#0b1d33",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/images/ankit_qr.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/static/images/ankit_qr.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

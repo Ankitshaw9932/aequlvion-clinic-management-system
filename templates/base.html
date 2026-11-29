@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aequlvion Clinic - Smart Healthcare & EMR Platform{% endblock %}</title>
+    <!-- PWA & Mobile Meta Tags -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0b1d33">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Aequlvion">
+    <link rel="apple-touch-icon" href="/static/images/ankit_qr.jpg">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            800: '#102a43',
+                            900: '#0b1d33',
+                            950: '#061324',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        },
+                        teal: {
+                            500: '#0d9488',
+                            600: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .navy-card {
+            background: linear-gradient(145deg, #0b1d33 0%, #102a43 100%);
+        }
+        .gold-card {
+            background: linear-gradient(145deg, #b45309 0%, #d97706 100%);
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-white pb-16 lg:pb-0">
+
+    <!-- Top Mini Notification Bar -->
+    <div class="bg-navy-950 text-slate-300 text-[11px] py-2 px-4 border-b border-navy-800/80">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-phone text-gold-400 mr-1.5"></i> Emergency Hotline: <strong>+91 98765 43210</strong></span>
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <span class="hidden sm:inline"><i class="fa-solid fa-location-dot text-teal-400 mr-1.5"></i> 14/2 Health Avenue, Lucknow, UP</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-gold-400 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> 7-Day Free Reschedule Guarantee</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-lock mr-1"></i> 10% Advance Slot Lock</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="glass-nav border-b border-slate-200/90 sticky top-0 z-40 transition-all duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo (Aequlvion Clinic) -->
+                <a href="/" class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-2xl bg-navy-900 flex items-center justify-center text-white shadow-lg shadow-navy-950/20 group-hover:scale-105 transition-transform duration-300 border border-gold-500/30">
+                        <i class="fa-solid fa-hospital-user text-gold-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-display font-black tracking-tight text-navy-950">
+                                AEQULVION
+                            </span>
+                            <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-gold-50 text-gold-700 border border-gold-300">
+                                CLINIC
+                            </span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 block -mt-1 font-bold tracking-wider uppercase">
+                            Multi-Specialty & EMR Platform
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-navy-100 transition">
+                    <i class="fa-solid fa-bars text-sm" id="hamburgerIcon"></i>
+                </button>
+
+                <!-- Desktop Navigation Menu -->
+                <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold text-slate-700">
+                    <a href="/#about" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
+                        About
+                    </a>
+                    <a href="/#specialties" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
+                        Specialties
+                    </a>
+                    <a href="/#doctors" class="px-3.5 py-2 rounded-xl hover:text-navy-950 hover:bg-white transition-all">
+                        Doctors
+                    </a>
+                    <a href="/reschedule-portal" class="px-3.5 py-2 rounded-xl text-teal-700 hover:text-teal-900 hover:bg-white transition-all">
+                        Reschedule
+                    </a>
+                    {% if current_user %}
+                        {% if current_user.role in ['doctor'] %}
+                        <a href="/doctor/{{ current_user.doctor_id or '' }}" class="px-3.5 py-2 rounded-xl text-indigo-700 hover:text-indigo-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-stethoscope mr-1"></i> Doctor Desk
+                        </a>
+                        {% endif %}
+                        {% if current_user.role in ['receptionist', 'admin'] %}
+                        <a href="/reception" class="px-3.5 py-2 rounded-xl text-amber-700 hover:text-amber-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-bell-concierge mr-1"></i> Reception
+                        </a>
+                        <a href="/tv" class="px-3.5 py-2 rounded-xl text-sky-700 hover:text-sky-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-tv mr-1"></i> TV
+                        </a>
+                        {% endif %}
+                        {% if current_user.role in ['pharmacist', 'admin'] %}
+                        <a href="/pharmacy" class="px-3.5 py-2 rounded-xl text-emerald-700 hover:text-emerald-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-capsules mr-1"></i> Pharmacy
+                        </a>
+                        {% endif %}
+                        {% if current_user.role == 'admin' %}
+                        <a href="/admin" class="px-3.5 py-2 rounded-xl text-purple-700 hover:text-purple-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-gauge-high mr-1"></i> Admin
+                        </a>
+                        <a href="/admin/finance" class="px-3.5 py-2 rounded-xl text-rose-700 hover:text-rose-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-indian-rupee-sign mr-1"></i> Finance
+                        </a>
+                        <a href="/admin/analytics" class="px-3.5 py-2 rounded-xl text-rose-700 hover:text-rose-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-chart-line mr-1"></i> Analytics
+                        </a>
+                        <a href="/admin/users" class="px-3.5 py-2 rounded-xl text-pink-700 hover:text-pink-900 hover:bg-white transition-all">
+                            <i class="fa-solid fa-users-gear mr-1"></i> Users
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="/doctor" class="px-3.5 py-2 rounded-xl text-indigo-700 hover:text-indigo-900 hover:bg-white transition-all">
+                            Doctor Desk
+                        </a>
+                        <a href="/reception" class="px-3.5 py-2 rounded-xl text-amber-700 hover:text-amber-900 hover:bg-white transition-all">
+                            Reception
+                        </a>
+                        <a href="/admin" class="px-3.5 py-2 rounded-xl text-purple-700 hover:text-purple-900 hover:bg-white transition-all">
+                            Admin
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <!-- WhatsApp Simulator Pill -->
+                    <button type="button" onclick="toggleWhatsAppSimulator()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-emerald-800 bg-emerald-50 rounded-xl hover:bg-emerald-100 border border-emerald-200 shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        <span class="hidden sm:inline">WhatsApp Bot</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </button>
+
+                    <!-- Login / Logout Button -->
+                    {% if current_user %}
+                    <div class="relative group">
+                        <button class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-navy-800 bg-gold-50 rounded-xl hover:bg-gold-100 border border-gold-300 shadow-sm transition">
+                            <div class="w-6 h-6 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-[10px] font-black">
+                                {{ current_user.name[0] }}
+                            </div>
+                            <span class="hidden sm:inline">{{ current_user.name.split(' ')[0] }}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded-md 
+                                {% if current_user.role == 'admin' %}bg-purple-100 text-purple-700{% elif current_user.role == 'doctor' %}bg-teal-100 text-teal-700{% elif current_user.role == 'receptionist' %}bg-amber-100 text-amber-700{% else %}bg-emerald-100 text-emerald-700{% endif %} font-bold uppercase">
+                                {{ current_user.role }}
+                            </span>
+                        </button>
+                        <div class="absolute right-0 top-full mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-xl hidden group-hover:block z-50">
+                            <div class="p-3 border-b border-slate-100">
+                                <p class="text-xs font-bold text-navy-900">{{ current_user.name }}</p>
+                                <p class="text-[10px] text-slate-400">{{ current_user.role | capitalize }}</p>
+                            </div>
+                            <a href="/logout" class="flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 rounded-b-xl transition">
+                                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-navy-800 bg-slate-100 rounded-xl hover:bg-slate-200 border border-slate-300 shadow-sm transition">
+                        <i class="fa-solid fa-right-to-bracket text-navy-600 text-sm"></i>
+                        <span class="hidden sm:inline">Staff Login</span>
+                    </a>
+                    {% endif %}
+
+                    <!-- Book Appointment CTA -->
+                    <a href="/book" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black text-white bg-navy-900 hover:bg-gold-600 rounded-xl shadow-lg shadow-navy-900/15 transition-all transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-calendar-check text-gold-400"></i>
+                        <span>Book Slot (10% Adv)</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="hidden lg:hidden fixed inset-0 z-30 bg-navy-950/95 backdrop-blur-xl pt-20 px-6 pb-8 overflow-y-auto">
+        <nav class="flex flex-col gap-1 mt-4">
+            <a href="/" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-house w-5 text-gold-400"></i> Home</a>
+            <a href="/book" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-calendar-check w-5 text-gold-400"></i> Book Appointment</a>
+            <a href="/reschedule-portal" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-rotate w-5 text-teal-400"></i> 7-Day Reschedule</a>
+            <div class="border-t border-white/10 my-2"></div>
+            {% if current_user %}
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-4 mb-1">Staff Portal</p>
+            {% if current_user.role in ['doctor','admin'] %}
+            <a href="/doctor" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-stethoscope w-5 text-indigo-400"></i> Doctor Desk</a>
+            {% endif %}
+            {% if current_user.role in ['receptionist','admin'] %}
+            <a href="/reception" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-bell-concierge w-5 text-amber-400"></i> Reception</a>
+            <a href="/tv" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-tv w-5 text-sky-400"></i> OPD TV Display</a>
+            {% endif %}
+            {% if current_user.role in ['pharmacist','admin'] %}
+            <a href="/pharmacy" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-capsules w-5 text-emerald-400"></i> Pharmacy</a>
+            {% endif %}
+            {% if current_user.role == 'admin' %}
+            <a href="/admin" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-gauge-high w-5 text-purple-400"></i> Admin Panel</a>
+            <a href="/admin/analytics" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-chart-line w-5 text-rose-400"></i> Analytics</a>
+            <a href="/admin/finance" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-indian-rupee-sign w-5 text-gold-400"></i> Finance</a>
+            <a href="/admin/users" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-users-gear w-5 text-pink-400"></i> Staff Users</a>
+            {% endif %}
+            <div class="border-t border-white/10 my-2"></div>
+            <a href="/logout" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-red-400 hover:bg-red-500/10 font-bold text-sm transition"><i class="fa-solid fa-right-from-bracket w-5"></i> Sign Out</a>
+            {% else %}
+            <a href="/login" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-gold-400 hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-right-to-bracket w-5"></i> Staff Login</a>
+            <a href="/doctor" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-stethoscope w-5 text-indigo-400"></i> Doctor Desk</a>
+            <a href="/reception" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-bell-concierge w-5 text-amber-400"></i> Reception</a>
+            <a href="/admin" onclick="closeMobileMenu()" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white hover:bg-white/10 font-bold text-sm transition"><i class="fa-solid fa-gauge-high w-5 text-purple-400"></i> Admin Panel</a>
+            {% endif %}
+        </nav>
+
+        <!-- Mobile Quick Stats -->
+        <div class="mt-6 p-4 bg-white/5 rounded-2xl border border-white/10">
+            <p class="text-[10px] font-black text-gold-400 uppercase tracking-widest mb-3">Quick Actions</p>
+            <div class="grid grid-cols-2 gap-2">
+                <a href="/book" class="py-3 bg-gold-600/90 text-white font-black text-xs rounded-xl text-center transition hover:bg-gold-500"><i class="fa-solid fa-calendar-plus mr-1"></i> Book Slot</a>
+                <a href="/reschedule-portal" class="py-3 bg-teal-600/90 text-white font-black text-xs rounded-xl text-center transition hover:bg-teal-500"><i class="fa-solid fa-rotate mr-1"></i> Reschedule</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Luxury Medical Footer -->
+    <footer class="bg-navy-950 text-slate-400 py-14 border-t border-navy-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-navy-800/80">
+                
+                <!-- Col 1: About -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-navy-800 text-gold-400 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-hospital-user text-sm"></i>
+                        </div>
+                        <span class="font-display font-bold text-white text-base">AEQULVION CLINIC</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Leading modern multi-specialty healthcare center delivering evidence-based clinical medicine, smart EMR, and zero fake-booking token automation.
+                    </p>
+                    <div class="text-gold-400 font-bold text-xs pt-1">
+                        <i class="fa-solid fa-qrcode mr-1"></i> Official UPI: <span class="text-white font-mono">{{ CLINIC_UPI_ID }}</span>
+                    </div>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Quick Navigation</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="/book" class="hover:text-gold-400 transition">Online OPD Slot Booking</a></li>
+                        <li><a href="/reschedule-portal" class="hover:text-gold-400 transition">7-Day Free Reschedule Portal</a></li>
+                        <li><a href="/doctor" class="hover:text-gold-400 transition">Doctor Consultation Desk (EMR)</a></li>
+                        <li><a href="/reception" class="hover:text-gold-400 transition">Reception & Cashier Counter</a></li>
+                        <li><a href="/pharmacy" class="hover:text-gold-400 transition">Pharmacy & Inventory</a></li>
+                        <li><a href="/tv" class="hover:text-gold-400 transition">🖥️ Waiting Room TV Display</a></li>
+                        <li><a href="/admin" class="hover:text-gold-400 transition">Admin Dashboard</a></li>
+                        <li><a href="/admin/finance" class="hover:text-gold-400 transition">Finance & Settlement</a></li>
+                        <li><a href="/login" class="hover:text-gold-400 transition">Staff Login Portal</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Medical Specialties -->
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Clinical Specialties</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="/book?symptom=fever" class="hover:text-gold-400 transition">General Medicine & Diagnostics</a></li>
+                        <li><a href="/book?symptom=chest+pain" class="hover:text-gold-400 transition">Cardiology & Heart Care</a></li>
+                        <li><a href="/book?symptom=pregnancy" class="hover:text-gold-400 transition">Gynecology & Obstetrics</a></li>
+                        <li><a href="/book?symptom=joint+pain" class="hover:text-gold-400 transition">Orthopedics & Joint Surgery</a></li>
+                        <li><a href="/book?symptom=tooth+pain" class="hover:text-gold-400 transition">Dental Specialties</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact & Hours -->
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Contact & OPD Hours</h4>
+                    <div class="space-y-2 text-xs">
+                        <p><i class="fa-solid fa-clock text-gold-400 mr-1.5"></i> Mon - Sat: 09:00 AM - 08:00 PM</p>
+                        <p><i class="fa-solid fa-phone text-gold-400 mr-1.5"></i> +91 98765 43210</p>
+                        <p><i class="fa-solid fa-envelope text-gold-400 mr-1.5"></i> care@aequlvion.com</p>
+                        <p><i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i> 14/2 Health Avenue, Lucknow, UP</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+                <p>© 2026 Aequlvion Clinic Technologies. All rights reserved.</p>
+                <div class="flex items-center gap-3">
+                    <span class="text-gold-400 font-bold">● 10% Advance Rule</span>
+                    <span>•</span>
+                    <span class="text-teal-400 font-bold">● 7-Day Validity Guarantee</span>
+                    <span>•</span>
+                    <span class="text-emerald-400 font-bold">● WhatsApp Automated Bot</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= FLOATING WHATSAPP SIMULATOR PHONE ================= -->
+    <div id="waSimulatorModal" class="fixed bottom-6 right-6 z-50 hidden transition-all duration-300">
+        <div class="w-96 bg-slate-900 rounded-[32px] shadow-2xl border-4 border-slate-800 overflow-hidden flex flex-col h-[580px] shadow-emerald-950/40">
+            
+            <!-- WhatsApp Phone Top Header -->
+            <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between border-b border-[#054c44]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white text-[#075e54] flex items-center justify-center text-lg font-bold shadow-sm">
+                        <i class="fa-solid fa-hospital-user text-sm"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                            Aequlvion Health Bot <i class="fa-solid fa-circle-check text-teal-300 text-[10px]"></i>
+                        </h4>
+                        <span class="text-[10px] text-teal-200 block">Verified Clinic Assistant</span>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleWhatsAppSimulator()" class="text-teal-200 hover:text-white text-sm w-7 h-7 rounded-full bg-[#054c44] flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#0b141a] text-xs font-sans" id="waChatMessages">
+                <div class="flex flex-col items-start">
+                    <div class="bg-[#202c33] text-slate-200 rounded-2xl rounded-tl-sm p-3 max-w-[88%] shadow-sm border border-slate-700/40 whitespace-pre-line leading-relaxed">
+👋 *Namaste! Welcome to Aequlvion Clinic WhatsApp Bot.*
+
+Jaise hi aap 10% advance dekar slot book karenge, aapka Token Pass aur Confirmation turant yahan aa jayega!
+
+Commands:
+• *RESCHEDULE* (7-day validity se date change)
+• *STATUS* (Token & OPD queue status)
+• *PRESCRIPTION* (Doctor ka Rx download)
+                    </div>
+                    <span class="text-[9px] text-slate-500 mt-1 ml-1">Bot • Just now</span>
+                </div>
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="bg-[#111b21] px-3 py-2 border-t border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                <button onclick="sendQuickWa('RESCHEDULE')" class="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] text-teal-300 font-bold rounded-lg border border-teal-500/30 whitespace-nowrap">
+                    🔄 Reschedule Slot
+                </button>
+                <button onclick="sendQuickWa('STATUS')" class="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] text-blue-300 font-bold rounded-lg border border-blue-500/30 whitespace-nowrap">
+                    🎫 Check Token
+                </button>
+                <button onclick="sendQuickWa('PRESCRIPTION')" class="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] text-amber-300 font-bold rounded-lg border border-amber-500/30 whitespace-nowrap">
+                    📋 Get Rx
+                </button>
+            </div>
+
+            <!-- Bottom Input Bar -->
+            <div class="bg-[#202c33] p-2.5 flex items-center gap-2 border-t border-slate-700/60">
+                <input type="text" id="waInputText" placeholder="Type a message (e.g. Reschedule)..." class="flex-1 bg-[#2a3942] text-slate-100 placeholder-slate-400 text-xs px-3 py-2 rounded-xl border border-transparent focus:outline-none focus:border-teal-500 font-medium">
+                <button type="button" id="waSendBtn" onclick="sendWhatsAppUserMessage()" class="w-8 h-8 rounded-xl bg-[#00a884] hover:bg-[#008f72] text-slate-900 font-bold flex items-center justify-center transition">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Floating Toggle Button at bottom right -->
+    <div class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40">
+        <button onclick="toggleWhatsAppSimulator()" class="flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-xl shadow-emerald-600/30 transition transform hover:-translate-y-1">
+            <i class="fa-brands fa-whatsapp text-lg sm:text-xl"></i>
+            <span class="font-bold hidden sm:inline">WhatsApp Bot Simulator</span>
+            <span class="font-bold sm:hidden">WhatsApp</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+        </button>
+    </div>
+
+    <!-- Mobile Bottom App Bar (visible only on mobile/tablet) -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-navy-950/95 backdrop-blur-xl border-t border-navy-800 px-3 py-2 flex items-center justify-around shadow-2xl">
+        <a href="/" class="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-300 hover:text-gold-400">
+            <i class="fa-solid fa-house text-sm"></i>
+            <span>Home</span>
+        </a>
+        <a href="/book" class="flex flex-col items-center gap-1 text-[10px] font-bold text-gold-400 hover:text-gold-300">
+            <i class="fa-solid fa-calendar-plus text-sm"></i>
+            <span>Book</span>
+        </a>
+        <a href="/tv" class="flex flex-col items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300">
+            <i class="fa-solid fa-tv text-sm"></i>
+            <span>OPD TV</span>
+        </a>
+        {% if current_user %}
+            {% if current_user.role == 'doctor' %}
+            <a href="/doctor/{{ current_user.doctor_id or '' }}" class="flex flex-col items-center gap-1 text-[10px] font-bold text-indigo-400">
+                <i class="fa-solid fa-stethoscope text-sm"></i>
+                <span>Desk</span>
+            </a>
+            {% elif current_user.role == 'pharmacist' %}
+            <a href="/pharmacy" class="flex flex-col items-center gap-1 text-[10px] font-bold text-emerald-400">
+                <i class="fa-solid fa-capsules text-sm"></i>
+                <span>Pharmacy</span>
+            </a>
+            {% elif current_user.role == 'receptionist' %}
+            <a href="/reception" class="flex flex-col items-center gap-1 text-[10px] font-bold text-amber-400">
+                <i class="fa-solid fa-bell-concierge text-sm"></i>
+                <span>Reception</span>
+            </a>
+            {% else %}
+            <a href="/admin" class="flex flex-col items-center gap-1 text-[10px] font-bold text-purple-400">
+                <i class="fa-solid fa-gauge-high text-sm"></i>
+                <span>Admin</span>
+            </a>
+            {% endif %}
+        {% else %}
+        <a href="/login" class="flex flex-col items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-white">
+            <i class="fa-solid fa-user-lock text-sm"></i>
+            <span>Login</span>
+        </a>
+        {% endif %}
+        <button onclick="toggleWhatsAppSimulator()" class="flex flex-col items-center gap-1 text-[10px] font-bold text-emerald-400">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Bot</span>
+        </button>
+    </div>
+
+    <!-- Global Scripts -->
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('hamburgerIcon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.classList.replace('fa-bars', 'fa-xmark');
+                document.body.style.overflow = 'hidden';
+            } else {
+                closeMobileMenu();
+            }
+        }
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('hamburgerIcon');
+            menu.classList.add('hidden');
+            icon.classList.replace('fa-xmark', 'fa-bars');
+            document.body.style.overflow = '';
+        }
+
+        // Service Worker registration for PWA install
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js').catch(err => console.log('SW registration note:', err));
+            });
+        }
+
+        let isSimulatorOpen = false;
+        let lastUserPhone = localStorage.getItem('last_patient_phone') || '9876543210';
+
+        function toggleWhatsAppSimulator() {
+            const modal = document.getElementById('waSimulatorModal');
+            isSimulatorOpen = !isSimulatorOpen;
+            if (isSimulatorOpen) {
+                modal.classList.remove('hidden');
+                loadWhatsAppHistory();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function loadWhatsAppHistory() {
+            const phone = localStorage.getItem('last_patient_phone') || '9876543210';
+            try {
+                const res = await fetch(`/api/whatsapp/messages?phone=${phone}`);
+                const data = await res.json();
+                if (data.messages && data.messages.length > 0) {
+                    const chatBox = document.getElementById('waChatMessages');
+                    chatBox.innerHTML = '';
+                    data.messages.forEach(msg => {
+                        const isPatient = msg.sender === 'PATIENT';
+                        const div = document.createElement('div');
+                        div.className = `flex flex-col ${isPatient ? 'items-end' : 'items-start'}`;
+                        div.innerHTML = `
+                            <div class="${isPatient ? 'bg-[#005c4b] text-white rounded-br-sm' : 'bg-[#202c33] text-slate-200 rounded-tl-sm'} rounded-2xl p-3 max-w-[88%] shadow-sm border border-slate-700/40 whitespace-pre-line leading-relaxed text-xs">
+                                ${formatWhatsAppText(msg.content)}
+                            </div>
+                            <span class="text-[9px] text-slate-500 mt-0.5 ${isPatient ? 'mr-1' : 'ml-1'}">${msg.created_at ? msg.created_at.slice(11, 16) : 'now'}</span>
+                        `;
+                        chatBox.appendChild(div);
+                    });
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function formatWhatsAppText(text) {
+            if (!text) return '';
+            let formatted = text.replace(/\*(.*?)\*/g, '<strong>$1</strong>');
+            formatted = formatted.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-teal-400 underline font-bold">$1</a>');
+            return formatted;
+        }
+
+        async function sendWhatsAppUserMessage() {
+            const input = document.getElementById('waInputText');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const phone = localStorage.getItem('last_patient_phone') || '9876543210';
+            const chatBox = document.getElementById('waChatMessages');
+
+            const div = document.createElement('div');
+            div.className = 'flex flex-col items-end';
+            div.innerHTML = `
+                <div class="bg-[#005c4b] text-white rounded-2xl rounded-br-sm p-3 max-w-[88%] shadow-sm text-xs whitespace-pre-line">
+                    ${text}
+                </div>
+                <span class="text-[9px] text-slate-500 mt-0.5 mr-1">You • Just now</span>
+            `;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const res = await fetch('/api/whatsapp/bot-reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone, text: text })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    setTimeout(() => {
+                        const botDiv = document.createElement('div');
+                        botDiv.className = 'flex flex-col items-start';
+                        botDiv.innerHTML = `
+                            <div class="bg-[#202c33] text-slate-200 rounded-2xl rounded-tl-sm p-3 max-w-[88%] shadow-sm border border-slate-700/40 whitespace-pre-line text-xs">
+                                ${formatWhatsAppText(data.reply)}
+                            </div>
+                            <span class="text-[9px] text-slate-500 mt-0.5 ml-1">Bot • Just now</span>
+                        `;
+                        chatBox.appendChild(botDiv);
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    }, 500);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function sendQuickWa(command) {
+            document.getElementById('waInputText').value = command;
+            sendWhatsAppUserMessage();
+        }
+
+        document.getElementById('waInputText')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendWhatsAppUserMessage();
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

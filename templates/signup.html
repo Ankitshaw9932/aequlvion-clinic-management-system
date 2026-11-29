@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — Staff Registration | Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<section class="min-h-[85vh] flex items-center justify-center bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 py-12 px-4 relative overflow-hidden">
+    
+    <!-- Background Glows -->
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-16 left-12 w-80 h-80 bg-gold-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-16 right-12 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-lg">
+        
+        <!-- Brand Header -->
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-navy-800/90 flex items-center justify-center border-2 border-gold-500/30 shadow-xl shadow-gold-600/15 mb-3 backdrop-blur-sm">
+                <i class="fa-solid fa-user-plus text-gold-400 text-2xl"></i>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-display font-black text-white tracking-tight">Staff Account Sign Up</h1>
+            <p class="text-xs text-slate-400 mt-1">Create an authorized staff account for Doctor, Reception, Pharmacy or Admin</p>
+        </div>
+
+        <!-- Card Container -->
+        <div class="bg-white/[0.05] backdrop-blur-xl rounded-3xl border border-white/10 p-6 sm:p-8 shadow-2xl shadow-black/50">
+            
+            {% if error %}
+            <div class="mb-5 flex items-center gap-3 p-3.5 bg-red-500/15 border border-red-500/30 rounded-2xl text-red-300 text-xs font-bold">
+                <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/signup" class="space-y-4">
+                
+                <!-- Full Name -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-id-card text-gold-500 mr-1.5"></i> Full Name *
+                    </label>
+                    <input type="text" name="name" required placeholder="e.g. Dr. Alok Verma / Nurse Sneha"
+                           class="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl text-white text-sm font-medium placeholder-slate-500 focus:outline-none focus:border-gold-500/60 focus:ring-2 focus:ring-gold-500/20 transition">
+                </div>
+
+                <!-- Username & Password -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                            <i class="fa-solid fa-user text-gold-500 mr-1.5"></i> Username *
+                        </label>
+                        <input type="text" name="username" required placeholder="choose_username"
+                               class="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl text-white text-sm font-mono placeholder-slate-500 focus:outline-none focus:border-gold-500/60 focus:ring-2 focus:ring-gold-500/20 transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                            <i class="fa-solid fa-lock text-gold-500 mr-1.5"></i> Password *
+                        </label>
+                        <div class="relative">
+                            <input type="password" name="password" required id="signupPass" placeholder="Enter password"
+                                   class="w-full px-4 py-3 bg-white/[0.06] border border-white/10 rounded-xl text-white text-sm placeholder-slate-500 focus:outline-none focus:border-gold-500/60 focus:ring-2 focus:ring-gold-500/20 transition">
+                            <button type="button" onclick="togglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-gold-400">
+                                <i class="fa-solid fa-eye text-xs" id="passEye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Selection -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-user-shield text-gold-500 mr-1.5"></i> Select Staff Role *
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <label class="role-card border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center">
+                            <input type="radio" name="role" value="doctor" onchange="toggleDocLink(this.value)" class="sr-only">
+                            <i class="fa-solid fa-stethoscope text-teal-400 text-lg mb-1"></i>
+                            <span class="text-xs font-bold text-slate-200">Doctor</span>
+                        </label>
+                        <label class="role-card border-2 border-gold-500 bg-gold-500/10 p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center">
+                            <input type="radio" name="role" value="receptionist" checked onchange="toggleDocLink(this.value)" class="sr-only">
+                            <i class="fa-solid fa-bell-concierge text-amber-400 text-lg mb-1"></i>
+                            <span class="text-xs font-bold text-slate-200">Reception</span>
+                        </label>
+                        <label class="role-card border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center">
+                            <input type="radio" name="role" value="pharmacist" onchange="toggleDocLink(this.value)" class="sr-only">
+                            <i class="fa-solid fa-capsules text-emerald-400 text-lg mb-1"></i>
+                            <span class="text-xs font-bold text-slate-200">Pharmacy</span>
+                        </label>
+                        <label class="role-card border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center">
+                            <input type="radio" name="role" value="admin" onchange="toggleDocLink(this.value)" class="sr-only">
+                            <i class="fa-solid fa-shield-halved text-purple-400 text-lg mb-1"></i>
+                            <span class="text-xs font-bold text-slate-200">Admin</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Doctor Profile Link (shown when Doctor is picked) -->
+                <div id="doctorProfileSelect" class="hidden">
+                    <label class="block text-[11px] font-bold text-teal-300 uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-link text-teal-400 mr-1.5"></i> Link to Existing Specialist Profile (Optional)
+                    </label>
+                    <select name="doctor_id" class="w-full px-4 py-3 bg-navy-900 border border-teal-500/40 rounded-xl text-white text-xs font-semibold focus:outline-none">
+                        <option value="">— Create New / Independent Doctor —</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.specialization }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full mt-2 py-3.5 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-navy-950 font-black text-sm rounded-xl shadow-lg shadow-gold-600/30 transition transform hover:-translate-y-0.5 uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i> Create Staff Account & Log In
+                </button>
+            </form>
+
+            <!-- Already Have Account Link -->
+            <div class="mt-6 pt-5 border-t border-white/10 text-center">
+                <span class="text-xs text-slate-400">Already registered staff member?</span>
+                <a href="/login" class="text-xs font-bold text-gold-400 hover:text-gold-300 ml-1.5 underline">
+                    Sign In here &rarr;
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePass() {
+        const inp = document.getElementById('signupPass');
+        const icon = document.getElementById('passEye');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function toggleDocLink(role) {
+        // highlight selected card
+        document.querySelectorAll('.role-card').forEach(card => {
+            const input = card.querySelector('input');
+            if (input.checked) {
+                card.className = 'role-card border-2 border-gold-500 bg-gold-500/10 p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center';
+            } else {
+                card.className = 'role-card border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl cursor-pointer text-center transition flex flex-col items-center';
+            }
+        });
+
+        const docDiv = document.getElementById('doctorProfileSelect');
+        if (role === 'doctor') {
+            docDiv.classList.remove('hidden');
+        } else {
+            docDiv.classList.add('hidden');
+        }
+    }
+
+    document.querySelectorAll('.role-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const r = card.querySelector('input');
+            r.checked = true;
+            toggleDocLink(r.value);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Staff User Management — Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-700 text-xs font-black uppercase tracking-wider mb-2 border border-purple-200">
+                <i class="fa-solid fa-users-gear text-purple-500"></i> User Management
+            </div>
+            <h1 class="text-3xl font-display font-black text-navy-950 tracking-tight">Staff Accounts</h1>
+            <p class="text-sm text-slate-500 mt-1">Manage login credentials and role-based access for all clinic staff.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="document.getElementById('addUserModal').classList.remove('hidden')"
+                    class="px-5 py-2.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Add Staff Member
+            </button>
+            <a href="/admin" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-black text-xs rounded-xl border border-slate-200 hover:bg-slate-200 transition flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high"></i> Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Role Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+            <div><div class="text-xl font-black text-slate-900">{{ users | selectattr('role', 'equalto', 'admin') | list | length }}</div><div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Admin</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center"><i class="fa-solid fa-stethoscope"></i></div>
+            <div><div class="text-xl font-black text-slate-900">{{ users | selectattr('role', 'equalto', 'doctor') | list | length }}</div><div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Doctors</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-amber-100 shadow-sm flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-bell-concierge"></i></div>
+            <div><div class="text-xl font-black text-slate-900">{{ users | selectattr('role', 'equalto', 'receptionist') | list | length }}</div><div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reception</div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-capsules"></i></div>
+            <div><div class="text-xl font-black text-slate-900">{{ users | selectattr('role', 'equalto', 'pharmacist') | list | length }}</div><div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pharmacy</div></div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-black text-slate-900 text-sm">All Staff Accounts ({{ users|length }})</h3>
+            <span class="text-[10px] text-slate-400 font-bold hidden sm:block">Reset passwords after go-live</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider">#</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider">Full Name</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider">Username</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider hidden sm:table-cell">Role</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider hidden md:table-cell">Linked Doctor</th>
+                        <th class="px-5 py-3 text-left font-black text-slate-500 uppercase tracking-wider hidden sm:table-cell">Password</th>
+                        <th class="px-5 py-3 text-right font-black text-slate-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="border-b border-slate-50 hover:bg-slate-50/60 transition">
+                        <td class="px-5 py-3.5 text-slate-400 font-bold">{{ user.id }}</td>
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm
+                                    {% if user.role=='admin' %}bg-purple-50 text-purple-700
+                                    {% elif user.role=='doctor' %}bg-teal-50 text-teal-700
+                                    {% elif user.role=='receptionist' %}bg-amber-50 text-amber-700
+                                    {% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                                    {{ user.name[0] }}
+                                </div>
+                                <span class="font-bold text-slate-900">{{ user.name }}</span>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 font-mono font-bold text-slate-600">{{ user.username }}</td>
+                        <td class="px-5 py-3.5 hidden sm:table-cell">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider
+                                {% if user.role=='admin' %}bg-purple-50 text-purple-700 border border-purple-200
+                                {% elif user.role=='doctor' %}bg-teal-50 text-teal-700 border border-teal-200
+                                {% elif user.role=='receptionist' %}bg-amber-50 text-amber-700 border border-amber-200
+                                {% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-500 hidden md:table-cell">
+                            {% if user.doctor_name %}<span class="font-semibold text-teal-700">{{ user.doctor_name }}</span>{% else %}<span class="text-slate-300">—</span>{% endif %}
+                        </td>
+                        <td class="px-5 py-3.5 hidden sm:table-cell">
+                            <code class="px-2 py-0.5 bg-slate-100 rounded text-slate-600 font-mono text-[10px]">{{ user.password }}</code>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            {% if user.username != 'admin' %}
+                            <form method="POST" action="/api/admin/users/delete/{{ user.id }}" onsubmit="return confirm('Delete {{ user.name }}?')" class="inline">
+                                <button type="submit" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-black text-[10px] rounded-lg border border-red-200 transition inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="px-3 py-1.5 bg-slate-50 text-slate-300 font-black text-[10px] rounded-lg border border-slate-100 inline-block">Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Warning Box -->
+    <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+        <div>
+            <h4 class="font-black text-amber-800 text-sm mb-1">Security Reminder</h4>
+            <p class="text-xs text-amber-700">Change all default passwords before deploying to production. Consider adding bcrypt hashing for stronger security.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="addUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-200">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-black text-navy-950 text-sm"><i class="fa-solid fa-user-plus text-gold-500 mr-2"></i>Add New Staff Member</h3>
+            <button onclick="document.getElementById('addUserModal').classList.add('hidden')"
+                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+        <form method="POST" action="/api/admin/users" class="p-6 space-y-4">
+            <div>
+                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Full Name *</label>
+                <input type="text" name="name" required placeholder="Dr. Full Name / Staff Name"
+                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-gold-400 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Username *</label>
+                    <input type="text" name="username" required placeholder="login_id"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-medium focus:ring-2 focus:ring-gold-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Password *</label>
+                    <input type="text" name="password" required placeholder="password123"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-medium focus:ring-2 focus:ring-gold-400 focus:outline-none">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Role *</label>
+                    <select name="role" required onchange="toggleDoctorLink(this.value)"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-gold-400 focus:outline-none">
+                        <option value="receptionist">Receptionist</option>
+                        <option value="doctor">Doctor</option>
+                        <option value="pharmacist">Pharmacist</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div id="doctorLinkDiv" class="hidden">
+                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Link Doctor</label>
+                    <select name="doctor_id" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-gold-400 focus:outline-none">
+                        <option value="">— Select —</option>
+                        {% for doc in doctors %}<option value="{{ doc.id }}">{{ doc.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="document.getElementById('addUserModal').classList.add('hidden')"
+                        class="px-5 py-2.5 bg-slate-100 text-slate-700 font-black text-xs rounded-xl hover:bg-slate-200 transition">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-xs rounded-xl shadow-md transition">
+                    <i class="fa-solid fa-user-plus mr-1.5"></i> Create Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleDoctorLink(role) {
+    document.getElementById('doctorLinkDiv').classList.toggle('hidden', role !== 'doctor');
+}
+</script>
+{% endblock %}

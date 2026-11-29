@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Confirmed - Token #{{ appt.token_number }} | Aequlvion Health{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+    <!-- Success Header -->
+    <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-emerald-500/10 text-emerald-600 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-3 border border-emerald-500/20 shadow-lg shadow-emerald-500/10">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h1 class="text-3xl font-display font-black text-slate-900 tracking-tight">OPD Slot Locked Successfully!</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Token Pass & Confirmation has been sent to your WhatsApp <strong class="text-slate-800">{{ appt.patient_phone }}</strong>.
+        </p>
+    </div>
+
+    <!-- Digital Token Pass Card -->
+    <div class="bg-white rounded-[32px] border border-slate-200/80 shadow-2xl overflow-hidden relative mb-6">
+        
+        <!-- Luxury Top Header -->
+        <div class="luxury-gradient p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-4 border-b border-slate-800">
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">AEQULVION CLINIC • OPD PASS</span>
+                <h2 class="text-2xl font-black mt-1">{{ appt.doctor_name }}</h2>
+                <p class="text-xs text-slate-300">{{ appt.specialization }} • <span class="text-slate-400">{{ appt.degree }}</span></p>
+            </div>
+
+            <!-- Big Token Badge -->
+            <div class="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 text-center">
+                <span class="text-[10px] font-black uppercase tracking-widest text-sky-300 block">TOKEN NUMBER</span>
+                <span class="text-4xl font-display font-black tracking-tight text-white">#{{ "%02d"|format(appt.token_number) }}</span>
+            </div>
+        </div>
+
+        <!-- Token Body -->
+        <div class="p-6 sm:p-8 space-y-6">
+            
+            <!-- Patient Demographics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-6 border-b border-slate-100 text-xs">
+                <div>
+                    <span class="text-slate-400 block font-medium">Patient Name</span>
+                    <strong class="text-slate-900 font-bold text-sm">{{ appt.patient_name }}</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block font-medium">UHID / Phone</span>
+                    <span class="font-mono font-bold text-blue-600 block">{{ appt.uhid }}</span>
+                    <span class="text-slate-500 font-semibold">{{ appt.patient_phone }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block font-medium">Consultation Date</span>
+                    <strong class="text-slate-900 font-bold text-sm">{{ appt.appointment_date }}</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block font-medium">Time Slot</span>
+                    <strong class="text-slate-900 font-bold text-sm">{{ appt.slot_time }}</strong>
+                </div>
+            </div>
+
+            <!-- Financial Split -->
+            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span>Total Doctor Consultation Fee:</span>
+                    <span class="font-black text-slate-900">₹{{ "%.2f"|format(appt.total_fee) }}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-emerald-800 bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200 font-bold">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> 10% Advance Deposit Paid (Online):
+                    </span>
+                    <span class="font-black text-sm">₹{{ "%.2f"|format(appt.advance_paid) }} (CONFIRMED)</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-amber-800 bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200 font-bold">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-amber-600"></i> Remaining 90% Balance Due at Clinic:
+                    </span>
+                    <span class="font-black text-sm">₹{{ "%.2f"|format(appt.balance_due) }} (Cash / UPI)</span>
+                </div>
+            </div>
+
+            <!-- 7-Day Guarantee Assurance Card -->
+            <div class="bg-teal-50 border border-teal-200/80 rounded-2xl p-4 flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <i class="fa-solid fa-shield-halved text-base"></i>
+                </div>
+                <div class="flex-1 text-xs">
+                    <div class="flex items-center justify-between">
+                        <strong class="text-teal-950 font-bold text-sm">7-Day Flexible Reschedule Active</strong>
+                        <span class="px-2.5 py-0.5 rounded-full bg-teal-200 text-teal-900 font-black text-[10px]">
+                            {{ days_left }} Days Left
+                        </span>
+                    </div>
+                    <p class="text-teal-800/90 mt-1 leading-relaxed">
+                        Aapka yeh slot aur ₹{{ "%.0f"|format(appt.advance_paid) }} advance amount <strong>{{ appt.valid_until }}</strong> tak valid hai. Agar aap aaj nahi aa paate, toh WhatsApp bot ya website se free me slot reschedule kar sakte hain.
+                    </p>
+                </div>
+            </div>
+
+            <!-- WhatsApp Notification Received Banner & Direct Phone Sender -->
+            <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 border border-emerald-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div class="text-xs">
+                        <h5 class="font-extrabold text-white text-sm">Send to Real WhatsApp: <span class="text-emerald-400">{{ appt.patient_phone }}</span></h5>
+                        <p class="text-slate-300 mt-0.5">Click below to open your real WhatsApp app or Web with this booking pass!</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <!-- Real WhatsApp 1-Click Opener -->
+                    <a id="realWhatsAppLink" href="#" target="_blank" class="w-full sm:w-auto px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i> Open on My Real WhatsApp &rarr;
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bg-slate-50 border-t border-slate-200 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="window.print()" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-extrabold text-xs rounded-xl transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-print"></i> Print Token Pass
+            </button>
+
+            <div class="flex items-center gap-2">
+                <a href="/reschedule-portal?phone={{ appt.patient_phone }}" class="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 font-extrabold text-xs rounded-xl border border-teal-200 transition">
+                    <i class="fa-solid fa-calendar-days mr-1 text-teal-600"></i> Reschedule Slot
+                </a>
+                <a href="/reception" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs rounded-xl transition shadow-sm">
+                    Reception Check-in &rarr;
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const patientPhone = "{{ appt.patient_phone }}";
+    const patientName = "{{ appt.patient_name }}";
+    const tokenNum = "{{ appt.token_number }}";
+    const docName = "{{ appt.doctor_name }}";
+    const spec = "{{ appt.specialization }}";
+    const apptDate = "{{ appt.appointment_date }}";
+    const slotTime = "{{ appt.slot_time }}";
+    const advPaid = "{{ appt.advance_paid }}";
+    const balDue = "{{ appt.balance_due }}";
+    const validUntil = "{{ appt.valid_until }}";
+    const apptId = "{{ appt.id }}";
+
+    const waText = 
+`🏥 *AEQULVION CLINIC - APPOINTMENT CONFIRMED*
+Namaste *${patientName}*, aapka OPD slot book ho chuka hai!
+
+🎫 *Token Number:* #${String(tokenNum).padStart(2, '0')}
+👨‍⚕️ *Doctor:* ${docName} (${spec})
+📅 *Date & Slot:* ${apptDate} at ${slotTime}
+💳 *10% Advance Paid:* ₹${advPaid} (Online Confirmed ✅)
+💵 *Balance to Pay at Clinic:* ₹${balDue}
+
+🛡️ *7-Day Reschedule Guarantee:*
+Agar aap ${apptDate} ko nahi aa pate, toh aapka ₹${advPaid} advance *${validUntil}* tak valid rahega.
+
+👉 *View Digital Pass:* http://127.0.0.1:5000/booking/${apptId}
+👉 *Reschedule Slot:* http://127.0.0.1:5000/reschedule-portal?phone=${patientPhone}`;
+
+    const cleanPhone = patientPhone.replace(/[^0-9]/g, '');
+    const fullPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+    const waUrl = `https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(waText)}`;
+
+    const realWhatsAppLink = document.getElementById('realWhatsAppLink');
+    if (realWhatsAppLink) {
+        realWhatsAppLink.href = waUrl;
+    }
+
+    function openWhatsAppForThisPatient(phone) {
+        localStorage.setItem('last_patient_phone', phone);
+        const modal = document.getElementById('waSimulatorModal');
+        modal.classList.remove('hidden');
+        loadWhatsAppHistory();
+    }
+</script>
+{% endblock %}

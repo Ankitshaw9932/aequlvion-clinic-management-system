@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block title %}Book OPD Consultation - Aequlvion Clinic{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header Section -->
+    <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-50 text-gold-700 text-xs font-black uppercase tracking-widest mb-3 border border-gold-300 shadow-sm">
+            <i class="fa-solid fa-calendar-check text-gold-600"></i> Easy 4-Step OPD Appointment
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-display font-black text-navy-950 tracking-tight">
+            Book Specialist Doctor Consultation
+        </h1>
+        <p class="text-sm text-slate-500 mt-2">
+            Pay only <span class="text-gold-600 font-bold">10% Advance Deposit</span> online to lock your OPD slot via UPI. Instant token pass sent to your WhatsApp.
+        </p>
+    </div>
+
+    <!-- Smart Symptom / Doctor Search Bar -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-md mb-8">
+        <div class="flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-magnifying-glass text-gold-600 text-sm"></i>
+            <span class="text-xs font-black text-navy-950 uppercase tracking-wider">Search by Health Symptoms or Doctor Name</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">(Type symptoms like: "chest pain", "fever", "toothache")</span>
+        </div>
+
+        <div class="relative">
+            <input type="text" id="symptomSearchInput" value="{{ symptom }}" placeholder="Describe your health problem (e.g. chest tightness, fever, knee pain, pregnancy)..." class="w-full pl-12 pr-28 py-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-gold-500 focus:outline-none transition">
+            <div class="absolute left-4 top-3.5 text-slate-400">
+                <i class="fa-solid fa-stethoscope text-base"></i>
+            </div>
+            <button type="button" id="clearSearchBtn" class="absolute right-3 top-2.5 px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition">
+                Reset
+            </button>
+        </div>
+
+        <!-- Quick Symptom Tags -->
+        <div class="flex items-center gap-2 mt-3.5 overflow-x-auto text-xs font-medium">
+            <span class="text-[11px] text-slate-400 uppercase font-bold shrink-0">Common Symptoms:</span>
+            <button type="button" onclick="quickFilter('fever')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-gold-50 hover:text-gold-700 text-slate-600 transition shrink-0">🤒 Fever & Cold</button>
+            <button type="button" onclick="quickFilter('chest pain')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-gold-50 hover:text-gold-700 text-slate-600 transition shrink-0">❤️ Chest Pain / Heart</button>
+            <button type="button" onclick="quickFilter('pregnancy')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-gold-50 hover:text-gold-700 text-slate-600 transition shrink-0">🤰 Pregnancy & PCOS</button>
+            <button type="button" onclick="quickFilter('tooth pain')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-gold-50 hover:text-gold-700 text-slate-600 transition shrink-0">🦷 Tooth & Dental</button>
+            <button type="button" onclick="quickFilter('joint pain')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-gold-50 hover:text-gold-700 text-slate-600 transition shrink-0">🦴 Bone & Joints</button>
+        </div>
+    </div>
+
+    <!-- Booking Form Card -->
+    <div class="bg-white rounded-[32px] border-2 border-slate-200 shadow-xl overflow-hidden">
+        <form id="bookingForm" class="p-6 sm:p-10 space-y-8">
+
+            <!-- Section 1: Choose Doctor -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-navy-950 flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-navy-900 text-gold-400 text-xs flex items-center justify-center font-black shadow-md">1</span>
+                        Choose Specialist Doctor
+                    </h3>
+                    <span class="text-xs text-slate-500 font-semibold" id="doctorCountLabel">{{ doctors|length }} Specialists Available</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="doctorsContainer">
+                    {% for doc in doctors %}
+                    <label class="doctor-card relative flex items-start gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 {% if selected_doctor_id == doc.id or (not selected_doctor_id and loop.first) %}border-navy-900 bg-navy-50/50 shadow-md{% else %}border-slate-200 hover:border-slate-300 bg-white{% endif %}"
+                           data-id="{{ doc.id }}"
+                           data-name="{{ doc.name }}"
+                           data-spec="{{ doc.specialization }}"
+                           data-keywords="{{ doc.keywords }}">
+                        
+                        <input type="radio" name="doctor_id" value="{{ doc.id }}" data-fee="{{ doc.consultation_fee }}" data-name="{{ doc.name }}" class="sr-only" {% if selected_doctor_id == doc.id or (not selected_doctor_id and loop.first) %}checked{% endif %}>
+                        
+                        <!-- Doctor Avatar -->
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                            {% if doc.avatar_url %}
+                            <img src="{{ doc.avatar_url }}" alt="{{ doc.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-slate-400 text-2xl font-bold">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-bold text-navy-950 text-sm truncate">{{ doc.name }}</h4>
+                                <span class="px-2 py-0.5 rounded-md bg-gold-50 text-gold-700 text-[10px] font-black border border-gold-300 shrink-0">
+                                    {{ doc.experience_years }}+ Yrs
+                                </span>
+                            </div>
+                            <p class="text-xs text-blue-700 font-bold mt-0.5">{{ doc.specialization }}</p>
+                            <p class="text-[11px] text-slate-400 truncate">{{ doc.degree }}</p>
+
+                            <!-- Match Tag -->
+                            <div class="match-badge-container mt-2"></div>
+
+                            <!-- Pricing -->
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="text-slate-400 text-[11px]">Fee:</span>
+                                    <strong class="text-navy-950 ml-1">₹{{ "%.0f"|format(doc.consultation_fee) }}</strong>
+                                </div>
+                                <div class="text-gold-700 font-black bg-gold-50 px-2 py-0.5 rounded-lg border border-gold-300">
+                                    10% Adv: ₹{{ "%.0f"|format(doc.consultation_fee * 0.10) }}
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Section 2: Date & Slot -->
+            <div>
+                <h3 class="text-base font-bold text-navy-950 flex items-center gap-2.5 mb-4">
+                    <span class="w-7 h-7 rounded-xl bg-navy-900 text-gold-400 text-xs flex items-center justify-center font-black shadow-md">2</span>
+                    Select Appointment Date & Preferred Time Slot
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Consultation Date *</label>
+                        <input type="date" name="appointment_date" id="appointment_date" value="{{ today_str }}" min="{{ today_str }}" required class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-gold-500 font-bold text-navy-950 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Preferred Slot *</label>
+                        <select name="slot_time" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-gold-500 font-bold text-navy-950 text-sm">
+                            <option value="10:00 AM">Morning - 10:00 AM</option>
+                            <option value="10:30 AM" selected>Morning - 10:30 AM</option>
+                            <option value="11:00 AM">Morning - 11:00 AM</option>
+                            <option value="11:30 AM">Morning - 11:30 AM</option>
+                            <option value="12:00 PM">Noon - 12:00 PM</option>
+                            <option value="05:00 PM">Evening - 05:00 PM</option>
+                            <option value="05:30 PM">Evening - 05:30 PM</option>
+                            <option value="06:00 PM">Evening - 06:00 PM</option>
+                            <option value="06:30 PM">Evening - 06:30 PM</option>
+                            <option value="07:00 PM">Evening - 07:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Patient Info & WhatsApp Number -->
+            <div>
+                <h3 class="text-base font-bold text-navy-950 flex items-center gap-2.5 mb-4">
+                    <span class="w-7 h-7 rounded-xl bg-navy-900 text-gold-400 text-xs flex items-center justify-center font-black shadow-md">3</span>
+                    Patient Details & WhatsApp Number
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Full Patient Name *</label>
+                        <input type="text" name="name" placeholder="e.g. Rahul Sharma" required class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-gold-500 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">
+                            WhatsApp Number * <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        </label>
+                        <input type="tel" name="phone" id="patient_phone_input" placeholder="10-digit mobile" required pattern="[0-9]{10}" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-gold-500 text-sm font-bold text-navy-950">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Age</label>
+                        <input type="number" name="age" min="1" max="120" value="30" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Gender</label>
+                        <select name="gender" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm font-semibold">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Blood Group</label>
+                        <select name="blood_group" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-sm font-semibold">
+                            <option value="">Don't Know</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">Health Issues / Clinical Symptoms</label>
+                    <textarea name="chief_complaint" id="chiefComplaintInput" rows="2" placeholder="Describe symptoms (e.g. chest discomfort, high fever, throat pain)..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-gold-500 text-sm font-medium"></textarea>
+                </div>
+            </div>
+
+            <!-- Section 4: Split Payment (10% Advance + 90% Counter) -->
+            <div class="navy-card rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden border border-navy-800 shadow-2xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-gold-400">FAIR CLINICAL BILLING</span>
+                        <h4 class="text-xl font-bold mt-0.5 text-white">10% Advance Slot Reservation</h4>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-black border border-gold-500/30">
+                        <i class="fa-solid fa-qrcode mr-1"></i> UPI: {{ CLINIC_UPI_ID }}
+                    </span>
+                </div>
+
+                <!-- 3 Metric Split Boxes -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-400 block font-medium">Total Consultation Fee</span>
+                        <strong class="text-2xl font-black text-white mt-1 block" id="totalFeeLabel">₹500.00</strong>
+                    </div>
+                    <div class="bg-gold-500/20 rounded-2xl p-4 border border-gold-400/40">
+                        <span class="text-xs text-gold-300 block font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-lock"></i> 10% Advance Now
+                        </span>
+                        <strong class="text-2xl font-black text-gold-300 mt-1 block" id="advanceFeeLabel">₹50.00</strong>
+                        <span class="text-[10px] text-gold-200">Locks your slot in OPD queue</span>
+                    </div>
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-400 block font-medium">90% Remaining at Clinic</span>
+                        <strong class="text-2xl font-black text-slate-200 mt-1 block" id="balanceFeeLabel">₹450.00</strong>
+                        <span class="text-[10px] text-slate-400">Pay after doctor checkup</span>
+                    </div>
+                </div>
+
+                <!-- 7-Day Guarantee Callout -->
+                <div class="bg-navy-950/80 rounded-2xl p-4 border border-navy-800 flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gold-600 text-white flex items-center justify-center shrink-0 text-base shadow-md">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="text-xs text-slate-300 leading-relaxed">
+                        <strong class="text-gold-400 font-bold block mb-0.5">7-Day Flexible Reschedule Promise:</strong>
+                        Agar aap booked date par nahi aa paate, toh aapka advance pure 7 dino tak safe rahega. Aap WhatsApp bot me "RESCHEDULE" bhejkar ya online link se bina kisi extra charge ke reschedule kar sakte hain!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button (Triggers Real Ankit Shaw UPI Modal) -->
+            <button type="button" id="openPayModalBtn" class="w-full py-4.5 bg-gradient-to-r from-navy-900 via-navy-800 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white font-black text-base rounded-2xl shadow-xl shadow-navy-950/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-qrcode text-xl text-gold-400"></i>
+                <span id="btnPayText">Scan & Pay ₹50 Advance (Ankit Shaw UPI)</span>
+            </button>
+
+        </form>
+    </div>
+
+</div>
+
+<!-- ================= ANKIT SHAW REAL GOOGLE PAY QR MODAL ================= -->
+<div id="paymentModal" class="fixed inset-0 bg-navy-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 text-center relative animate-fade-in">
+        <button type="button" id="closeModalBtn" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Ankit Shaw Profile Avatar from QR -->
+        <div class="w-16 h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl mx-auto mb-2 border-2 border-gold-500/40 shadow-md">
+            <i class="fa-solid fa-user-check"></i>
+        </div>
+
+        <h3 class="text-xl font-black text-navy-950">{{ CLINIC_PAYEE_NAME }}</h3>
+        <p class="text-xs font-mono font-bold text-blue-700 mt-0.5">{{ CLINIC_UPI_ID }}</p>
+
+        <!-- Real Uploaded QR Code Image -->
+        <div class="my-5 p-3 bg-slate-50 rounded-2xl border-2 border-slate-200 inline-block shadow-inner">
+            <div class="w-56 h-56 bg-white rounded-xl overflow-hidden border border-slate-300 flex items-center justify-center">
+                <img src="{{ CLINIC_QR_IMAGE }}" alt="Ankit Shaw QR" class="w-full h-full object-contain">
+            </div>
+            <p class="text-[11px] font-bold text-slate-600 mt-2 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-camera"></i> Scan to pay with any UPI app
+            </p>
+        </div>
+
+        <!-- Advance Lock Banner -->
+        <div class="bg-gold-50 text-gold-900 text-xs font-bold py-2.5 px-4 rounded-xl mb-4 flex items-center justify-center gap-2 border border-gold-300">
+            <i class="fa-solid fa-lock text-gold-600"></i>
+            <span>Locking OPD Slot with <strong id="modalAdvanceFee" class="text-sm font-black">₹50.00</strong></span>
+        </div>
+
+        <!-- Direct UPI Intent Link for Mobile users -->
+        <div class="mb-4">
+            <a id="directUpiAppBtn" href="#" class="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-navy-950 font-bold text-xs rounded-xl border border-slate-300 transition">
+                <i class="fa-solid fa-mobile-screen text-blue-600"></i> Pay directly via GPay / PhonePe / Paytm App
+            </a>
+        </div>
+
+        <!-- Confirm and Generate Token Pass Button -->
+        <button type="button" id="confirmPaymentBtn" class="w-full py-3.5 bg-navy-900 hover:bg-gold-600 text-white font-black text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check text-gold-400"></i> I Have Paid ₹<span id="modalBtnAmt">50</span> & Generate Token Pass
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const doctorCards = document.querySelectorAll('.doctor-card');
+    const totalFeeLabel = document.getElementById('totalFeeLabel');
+    const advanceFeeLabel = document.getElementById('advanceFeeLabel');
+    const balanceFeeLabel = document.getElementById('balanceFeeLabel');
+    const btnPayText = document.getElementById('btnPayText');
+    const modalAdvanceFee = document.getElementById('modalAdvanceFee');
+    const modalBtnAmt = document.getElementById('modalBtnAmt');
+    const directUpiAppBtn = document.getElementById('directUpiAppBtn');
+    const symptomSearchInput = document.getElementById('symptomSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const doctorCountLabel = document.getElementById('doctorCountLabel');
+    const patientPhoneInput = document.getElementById('patient_phone_input');
+    const chiefComplaintInput = document.getElementById('chiefComplaintInput');
+
+    const UPI_ID = "{{ CLINIC_UPI_ID }}";
+    const PAYEE_NAME = "{{ CLINIC_PAYEE_NAME }}";
+
+    function updateFeeCalculations() {
+        const selectedRadio = document.querySelector('input[name="doctor_id"]:checked');
+        if (!selectedRadio) return;
+
+        const fee = parseFloat(selectedRadio.dataset.fee);
+        const advance = (fee * 0.10).toFixed(2);
+        const balance = (fee * 0.90).toFixed(2);
+
+        totalFeeLabel.textContent = `₹${fee.toFixed(2)}`;
+        advanceFeeLabel.textContent = `₹${advance}`;
+        balanceFeeLabel.textContent = `₹${balance}`;
+        btnPayText.textContent = `Scan & Pay ₹${advance} Advance (Ankit Shaw UPI)`;
+        modalAdvanceFee.textContent = `₹${advance}`;
+        modalBtnAmt.textContent = `${advance}`;
+
+        // Update direct UPI link
+        if (directUpiAppBtn) {
+            directUpiAppBtn.href = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${advance}&cu=INR`;
+        }
+
+        doctorCards.forEach(card => {
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio.checked) {
+                card.classList.add('border-navy-900', 'bg-navy-50/50', 'shadow-md');
+                card.classList.remove('border-slate-200', 'bg-white');
+            } else {
+                card.classList.remove('border-navy-900', 'bg-navy-50/50', 'shadow-md');
+                card.classList.add('border-slate-200', 'bg-white');
+            }
+        });
+    }
+
+    doctorCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const radio = card.querySelector('input[type="radio"]');
+            radio.checked = true;
+            updateFeeCalculations();
+        });
+    });
+
+    updateFeeCalculations();
+
+    // Symptom search filter
+    function filterDoctors(query) {
+        query = query.trim().toLowerCase();
+        let visibleCount = 0;
+        let firstMatchSelected = false;
+
+        doctorCards.forEach(card => {
+            const name = (card.dataset.name || '').toLowerCase();
+            const spec = (card.dataset.spec || '').toLowerCase();
+            const keywords = (card.dataset.keywords || '').toLowerCase();
+            const badgeContainer = card.querySelector('.match-badge-container');
+
+            if (!query || name.includes(query) || spec.includes(query) || keywords.includes(query)) {
+                card.classList.remove('hidden');
+                visibleCount++;
+
+                if (query) {
+                    let reason = "Specialist Match";
+                    if (keywords.includes(query)) reason = `✨ Match for "${query}" symptoms`;
+                    else if (spec.includes(query)) reason = `✨ Specialist in ${card.dataset.spec}`;
+                    badgeContainer.innerHTML = `<span class="px-2 py-0.5 bg-gold-100 text-gold-800 text-[10px] font-black rounded-md border border-gold-300">${reason}</span>`;
+                    
+                    if (!firstMatchSelected) {
+                        card.querySelector('input[type="radio"]').checked = true;
+                        firstMatchSelected = true;
+                        updateFeeCalculations();
+                    }
+                } else {
+                    badgeContainer.innerHTML = '';
+                }
+            } else {
+                card.classList.add('hidden');
+                badgeContainer.innerHTML = '';
+            }
+        });
+
+        doctorCountLabel.textContent = `${visibleCount} Specialist${visibleCount === 1 ? '' : 's'} Matched`;
+    }
+
+    symptomSearchInput.addEventListener('input', (e) => {
+        filterDoctors(e.target.value);
+        if (e.target.value && !chiefComplaintInput.value) {
+            chiefComplaintInput.value = e.target.value;
+        }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+        symptomSearchInput.value = '';
+        filterDoctors('');
+    });
+
+    function quickFilter(symptom) {
+        symptomSearchInput.value = symptom;
+        filterDoctors(symptom);
+        chiefComplaintInput.value = symptom;
+    }
+
+    // Modal Handlers
+    const openPayModalBtn = document.getElementById('openPayModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const paymentModal = document.getElementById('paymentModal');
+    const bookingForm = document.getElementById('bookingForm');
+    const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+
+    openPayModalBtn.addEventListener('click', () => {
+        if (!bookingForm.checkValidity()) {
+            bookingForm.reportValidity();
+            return;
+        }
+        paymentModal.classList.remove('hidden');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+        paymentModal.classList.add('hidden');
+    });
+
+    confirmPaymentBtn.addEventListener('click', async () => {
+        confirmPaymentBtn.disabled = true;
+        confirmPaymentBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Confirming & Sending WhatsApp...';
+
+        const formData = new FormData(bookingForm);
+        const phone = patientPhoneInput.value.trim();
+        localStorage.setItem('last_patient_phone', phone);
+
+        try {
+            const response = await fetch('/api/book', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.redirect_url;
+            } else {
+                alert(data.message || 'Error booking appointment');
+                confirmPaymentBtn.disabled = false;
+                confirmPaymentBtn.innerHTML = '<i class="fa-solid fa-circle-check text-gold-400"></i> Generate Token Pass';
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Failed to connect to server');
+            confirmPaymentBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

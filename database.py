@@ -201,6 +201,21 @@ def init_db():
 
     conn.commit()
 
+    # Seed Default Doctors if empty (fixes Vercel cold-start empty DB)
+    cursor.execute('SELECT COUNT(*) as cnt FROM doctors')
+    if cursor.fetchone()['cnt'] == 0:
+        sample_doctors = [
+            ('Dr. Rajesh Sharma', 'MBBS, MD (General Medicine)', 'General Physician', 12, 500.0, '10:00 AM - 02:00 PM, 05:00 PM - 08:00 PM', 'Mon,Tue,Wed,Thu,Fri,Sat', 'Room 1', 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&h=300&fit=crop&crop=face', 'fever cough cold headache weakness flu viral stomach pain', 'active'),
+            ('Dr. Priya Mehta', 'MBBS, MS (Gynecology)', 'Gynecologist & Obstetrician', 9, 700.0, '11:00 AM - 03:00 PM, 06:00 PM - 09:00 PM', 'Mon,Tue,Wed,Thu,Fri', 'Room 2', 'https://images.unsplash.com/photo-1594824813587-630e28d84428?w=300&h=300&fit=crop&crop=face', 'pregnancy periods pcos menstrual pain women health delivery', 'active'),
+            ('Dr. Vikram Malhotra', 'MBBS, MD, DM (Cardiology)', 'Senior Cardiologist', 16, 1000.0, '09:00 AM - 01:00 PM', 'Mon,Wed,Fri,Sat', 'Room 3', 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=300&h=300&fit=crop&crop=face', 'chest pain heart palpitations breath high cholesterol cardiac', 'active'),
+            ('Dr. Anjali Sen', 'BDS, MDS (Orthodontics)', 'Dental Specialist', 7, 400.0, '10:00 AM - 01:00 PM, 04:00 PM - 07:30 PM', 'Tue,Wed,Thu,Fri,Sat,Sun', 'Room 4', 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face', 'tooth pain cavity bleeding gums dental braces rct teeth', 'active')
+        ]
+        cursor.executemany('''
+            INSERT INTO doctors (name, degree, specialization, experience_years, consultation_fee, opd_timings, available_days, room_number, avatar_url, keywords, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', sample_doctors)
+        conn.commit()
+
     # Seed Default Users if empty
     cursor.execute('SELECT COUNT(*) as cnt FROM users')
     if cursor.fetchone()['cnt'] == 0:

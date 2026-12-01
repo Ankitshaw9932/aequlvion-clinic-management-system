@@ -4,8 +4,53 @@
 
 {% block content %}
 
-<!-- ================= 1. HERO SECTION (With 3D Parallax Stethoscope & Quick Book) ================= -->
-<section class="relative bg-gradient-to-b from-navy-50/60 via-white to-slate-50 py-12 sm:py-20 overflow-hidden border-b border-slate-200">
+<!-- ================= BACKGROUND 3D SCROLL-FOLLOWING STETHOSCOPE ================= -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true" style="perspective: 1200px;">
+    <div id="bg3DStethoscope"
+         class="absolute right-2 sm:right-8 lg:right-12 top-20 w-52 sm:w-72 lg:w-80 opacity-20 dark:opacity-25 transition-transform duration-150 ease-out will-change-transform filter drop-shadow-[0_25px_35px_rgba(11,29,51,0.45)]"
+         style="transform: translate3d(0, 0, 0) rotateX(8deg) rotateY(-12deg) rotateZ(-8deg);">
+        <svg viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+            <defs>
+                <linearGradient id="bgChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="45%" stop-color="#cbd5e1" />
+                    <stop offset="100%" stop-color="#475569" />
+                </linearGradient>
+                <linearGradient id="bgDeepBlueTube" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1d4ed8" />
+                    <stop offset="50%" stop-color="#0b1d33" />
+                    <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+                <radialGradient id="bgChestGold" cx="40%" cy="35%" r="60%">
+                    <stop offset="0%" stop-color="#fbbf24" />
+                    <stop offset="60%" stop-color="#d97706" />
+                    <stop offset="100%" stop-color="#78350f" />
+                </radialGradient>
+            </defs>
+            <!-- Binaural Earpieces -->
+            <path d="M 75 32 Q 102 12 130 58" stroke="url(#bgChrome)" stroke-width="9" stroke-linecap="round" fill="none" />
+            <path d="M 185 32 Q 158 12 130 58" stroke="url(#bgChrome)" stroke-width="9" stroke-linecap="round" fill="none" />
+            <circle cx="72" cy="34" r="7" fill="#0b1d33" stroke="url(#bgChrome)" stroke-width="3" />
+            <circle cx="188" cy="34" r="7" fill="#0b1d33" stroke="url(#bgChrome)" stroke-width="3" />
+            <!-- Y-Spring & Stem -->
+            <circle cx="130" cy="64" r="10" fill="url(#bgChrome)" stroke="#0f172a" stroke-width="2" />
+            <!-- Deep Blue Flexible Tubing -->
+            <path d="M 130 74 C 130 155 48 165 58 228 C 68 288 188 288 192 224 C 194 198 184 184 176 172"
+                  stroke="url(#bgDeepBlueTube)" stroke-width="15" stroke-linecap="round" fill="none" />
+            <path d="M 130 74 C 130 155 48 165 58 228 C 68 288 188 288 192 224"
+                  stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.35" />
+            <!-- Chestpiece Stem & Dual-Bell Head -->
+            <path d="M 176 172 L 172 152" stroke="url(#bgChrome)" stroke-width="10" stroke-linecap="round" />
+            <circle cx="170" cy="144" r="32" fill="url(#bgChrome)" stroke="#0b1d33" stroke-width="4" />
+            <circle cx="170" cy="144" r="24" fill="url(#bgChestGold)" />
+            <circle cx="170" cy="144" r="12" fill="#0b1d33" />
+            <ellipse cx="163" cy="136" rx="7" ry="4" fill="#ffffff" opacity="0.65" />
+        </svg>
+    </div>
+</div>
+
+<!-- ================= 1. HERO SECTION (Clean Doctor Frame + Quick Book) ================= -->
+<section class="relative z-10 bg-gradient-to-b from-navy-50/60 via-white to-slate-50 py-12 sm:py-20 overflow-hidden border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
@@ -87,51 +132,8 @@
                         </div>
                     </div>
 
-                    <!-- 3D Interactive Floating Stethoscope (Animated on Scroll) -->
-                    <div id="floating3DStethoscope" class="absolute -top-10 -right-6 w-36 sm:w-44 transition-transform duration-300 ease-out z-20 pointer-events-none filter drop-shadow-[0_20px_25px_rgba(11,29,51,0.45)]" style="transform: translate3d(0, 0, 40px) rotate(-6deg);">
-                        <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
-                            <defs>
-                                <linearGradient id="metallicChrome" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#f8fafc" />
-                                    <stop offset="50%" stop-color="#94a3b8" />
-                                    <stop offset="100%" stop-color="#475569" />
-                                </linearGradient>
-                                <linearGradient id="deepBlueTubing" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#1e3a8a" />
-                                    <stop offset="50%" stop-color="#0b1d33" />
-                                    <stop offset="100%" stop-color="#061324" />
-                                </linearGradient>
-                                <radialGradient id="chestpieceGlow" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#d97706" />
-                                    <stop offset="60%" stop-color="#b45309" />
-                                    <stop offset="100%" stop-color="#0f172a" />
-                                </radialGradient>
-                            </defs>
-                            <!-- Metallic Earpieces -->
-                            <path d="M 60 30 Q 80 15 100 45" stroke="url(#metallicChrome)" stroke-width="7" stroke-linecap="round" fill="none" />
-                            <path d="M 140 30 Q 120 15 100 45" stroke="url(#metallicChrome)" stroke-width="7" stroke-linecap="round" fill="none" />
-                            <circle cx="60" cy="30" r="5" fill="#0b1d33" stroke="url(#metallicChrome)" stroke-width="2" />
-                            <circle cx="140" cy="30" r="5" fill="#0b1d33" stroke="url(#metallicChrome)" stroke-width="2" />
-                            <!-- Metallic Y-Junction -->
-                            <circle cx="100" cy="50" r="7" fill="url(#metallicChrome)" />
-                            <!-- Deep Blue / Obsidian Flexible Tube -->
-                            <path d="M 100 55 C 100 120 40 130 50 175 C 60 215 140 215 140 170" stroke="url(#deepBlueTubing)" stroke-width="12" stroke-linecap="round" fill="none" />
-                            <!-- Chrome Extension to Chestpiece -->
-                            <path d="M 140 170 L 140 150" stroke="url(#metallicChrome)" stroke-width="8" stroke-linecap="round" />
-                            <!-- 3D Chestpiece Disc (Dual Bell) -->
-                            <circle cx="140" cy="140" r="24" fill="url(#metallicChrome)" stroke="#0b1d33" stroke-width="3" />
-                            <circle cx="140" cy="140" r="18" fill="url(#chestpieceGlow)" />
-                            <circle cx="140" cy="140" r="10" fill="#0b1d33" />
-                            <!-- Chrome Rim Reflection -->
-                            <ellipse cx="136" cy="135" rx="5" ry="3" fill="#ffffff" opacity="0.7" />
-                        </svg>
-                        <div class="text-[9px] text-center font-black tracking-widest text-gold-400 bg-navy-950/90 py-0.5 px-2 rounded-full border border-gold-500/30 uppercase mt-[-10px] shadow">
-                            3D EMR Stethoscope
-                        </div>
-                    </div>
-
                     <!-- Floating Card 1: 10% Advance & QR Paid -->
-                    <div class="absolute -bottom-5 -left-5 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-200/90 max-w-[210px] z-10">
+                    <div class="absolute -bottom-4 left-2 sm:-bottom-5 sm:-left-5 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-200/90 max-w-[210px] z-10">
                         <div class="flex items-center gap-2.5">
                             <div class="w-9 h-9 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center text-base font-bold">
                                 <i class="fa-solid fa-qrcode"></i>
@@ -147,7 +149,7 @@
                     </div>
 
                     <!-- Floating Card 2: 7-Day Guarantee -->
-                    <div class="absolute -top-5 -left-5 bg-navy-950 text-white p-3.5 rounded-2xl shadow-xl border border-navy-800 max-w-[190px] z-10">
+                    <div class="absolute -top-4 left-2 sm:-top-5 sm:-left-5 bg-navy-950 text-white p-3.5 rounded-2xl shadow-xl border border-navy-800 max-w-[190px] z-10">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-shield-halved text-gold-400 text-base"></i>
                             <div>
@@ -206,26 +208,35 @@
     </div>
 </section>
 
-<!-- 3D Stethoscope Scroll Animation Script -->
+<!-- 3D Background Stethoscope Full-Page Scroll Animation Script -->
 <script>
     (function() {
-        const stetho = document.getElementById('floating3DStethoscope');
+        const stetho = document.getElementById('bg3DStethoscope');
         if (!stetho) return;
         let ticking = false;
 
+        function updateStetho() {
+            const scrollY = window.scrollY || window.pageYOffset;
+            const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+            const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+
+            const travelY = progress * (window.innerHeight * 0.52);
+            const swingX = Math.sin(progress * Math.PI * 2) * 28;
+            const rotZ = -8 + progress * 24;
+            const rotY = -12 + Math.sin(progress * Math.PI) * 22;
+            const rotX = 8 - progress * 14;
+
+            stetho.style.transform = `translate3d(${swingX}px, ${travelY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+            ticking = false;
+        }
+
         window.addEventListener('scroll', function() {
             if (!ticking) {
-                window.requestAnimationFrame(function() {
-                    const scrollY = window.scrollY || window.pageYOffset;
-                    // As user scrolls down, translate stethoscope down with a gentle 3D tilt
-                    const translateY = Math.min(scrollY * 0.45, 160);
-                    const rotateDeg = -6 + (scrollY * 0.04);
-                    stetho.style.transform = `translate3d(0, ${translateY}px, 40px) rotate(${rotateDeg}deg)`;
-                    ticking = false;
-                });
+                window.requestAnimationFrame(updateStetho);
                 ticking = true;
             }
-        });
+        }, { passive: true });
+        updateStetho();
     })();
 </script>
 

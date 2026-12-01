@@ -125,6 +125,9 @@
             <a href="/pharmacy?category=Syrup" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Syrup' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Syrups</a>
             <a href="/pharmacy?category=Injection" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Injection' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Injections</a>
             <a href="/pharmacy?category=Ointment" class="px-3 py-1.5 rounded-xl font-bold {% if category == 'Ointment' %}bg-navy-900 text-white{% else %}bg-slate-100 text-slate-700{% endif %}">Ointments</a>
+            <button type="button" onclick="toggleLowStockFilter(this)" class="px-3 py-1.5 rounded-xl font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition flex items-center gap-1">
+                <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Low Stock Only
+            </button>
         </div>
     </div>
 
@@ -167,7 +170,7 @@
                 <tbody class="divide-y divide-slate-100 bg-white">
                     {% for med in medicines %}
                     {% set today = today_date %}
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="med-row hover:bg-slate-50/80 transition" data-lowstock="{{ '1' if med.stock_quantity <= med.reorder_level else '0' }}">
                         <td class="py-3.5 px-5">
                             <strong class="text-sm font-bold text-navy-950 block">{{ med.name }}</strong>
                         </td>
@@ -724,6 +727,19 @@
         document.getElementById('edit_expiry').value = expiry;
         document.getElementById('edit_reorder').value = reorder;
         document.getElementById('editMedModal').classList.remove('hidden');
+    }
+
+    let lowStockOnly = false;
+    function toggleLowStockFilter(btn) {
+        lowStockOnly = !lowStockOnly;
+        btn.classList.toggle('bg-red-600', lowStockOnly);
+        btn.classList.toggle('text-white', lowStockOnly);
+        btn.classList.toggle('bg-red-50', !lowStockOnly);
+        btn.classList.toggle('text-red-700', !lowStockOnly);
+        document.querySelectorAll('.med-row').forEach(r => {
+            const isLow = r.dataset.lowstock === '1';
+            r.classList.toggle('hidden', lowStockOnly && !isLow);
+        });
     }
 
     // Init

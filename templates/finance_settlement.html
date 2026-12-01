@@ -19,6 +19,9 @@
             <a href="/admin/analytics" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-xs rounded-xl border border-blue-200 transition flex items-center gap-2">
                 <i class="fa-solid fa-chart-line"></i> Analytics Dashboard
             </a>
+            <button onclick="exportToCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i> Export Excel
+            </button>
             <button onclick="exportToPDF()" class="px-5 py-2.5 bg-gold-600 hover:bg-gold-700 text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2">
                 <i class="fa-solid fa-file-pdf"></i> Export PDF
             </button>
@@ -438,6 +441,20 @@
 
     async function exportToPDF() {
         window.print();
+    }
+
+    function exportToCSV() {
+        const rows = Array.from(document.querySelectorAll('table tr'));
+        if (!rows.length) return;
+        const csv = rows.map(row => {
+            const cols = Array.from(row.querySelectorAll('th, td'));
+            return cols.map(c => '"' + (c.innerText || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',');
+        }).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `aequlvion-finance-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
     }
 
     // Load appointments on page load

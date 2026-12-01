@@ -13,7 +13,7 @@
         .font-display { font-family: 'Outfit', sans-serif; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-6 sm:p-10 select-none overflow-hidden">
+<body class="min-h-screen flex flex-col justify-between p-4 sm:p-8 lg:p-10 select-none overflow-x-hidden overflow-y-auto lg:overflow-hidden">
 
     <!-- Top TV Bar: Clinic Brand & Live Digital Clock -->
     <header class="flex items-center justify-between pb-6 border-b border-slate-800">
@@ -32,7 +32,11 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-6">
+        <div class="flex items-center gap-3 sm:gap-6 flex-wrap">
+            <button onclick="if(!document.fullscreenElement){document.documentElement.requestFullscreen()}else{document.exitFullscreen()}" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-black rounded-xl border border-slate-700 transition flex items-center gap-2 shadow">
+                <i class="fa-solid fa-expand"></i>
+                <span class="hidden sm:inline">Fullscreen</span>
+            </button>
             <button id="enableAudioBtn" onclick="toggleAudio()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition flex items-center gap-2 shadow-lg">
                 <i class="fa-solid fa-volume-high" id="audioIcon"></i>
                 <span id="audioText">Voice Call: ON</span>

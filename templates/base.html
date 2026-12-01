@@ -146,143 +146,134 @@
 <body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-white pb-16 lg:pb-0">
 
     <!-- Top Mini Notification Bar -->
-    <div class="bg-navy-950 text-slate-300 text-[11px] py-2 px-4 border-b border-navy-800/80">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-4">
+    <div class="bg-navy-950 text-slate-300 text-[11px] py-2 px-3 sm:px-6 border-b border-navy-800/80">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 sm:gap-4">
                 <span><i class="fa-solid fa-phone text-gold-400 mr-1.5"></i> Emergency Helpline: <strong>+91 98765 43210</strong></span>
                 <span class="hidden sm:inline text-slate-600">|</span>
                 <span class="hidden sm:inline"><i class="fa-solid fa-location-dot text-teal-400 mr-1.5"></i> 14/2 Health Avenue, Lucknow, UP</span>
             </div>
             <div class="flex items-center gap-3">
                 <span class="text-gold-400 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> 7-Day Free Reschedule Guarantee</span>
-                <span class="text-slate-600">|</span>
-                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-lock mr-1"></i> 10% Advance Slot Lock</span>
+                <span class="hidden md:inline text-slate-600">|</span>
+                <span class="hidden md:inline text-emerald-400 font-semibold"><i class="fa-solid fa-lock mr-1"></i> 10% Advance Slot Lock</span>
             </div>
         </div>
     </div>
 
-    <!-- Main Navigation Bar -->
+    <!-- Main Navigation Bar (Full-Width, Zero Overlap) -->
     <header class="glass-nav border-b border-slate-200/90 sticky top-0 z-40 transition-all duration-200">
-        <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6">
+        <div class="w-full px-3 sm:px-6">
             <div class="flex items-center justify-between gap-2 h-16 sm:h-20">
                 
-                <!-- Brand Logo (Aequlvion Clinic) -->
+                <!-- Far Left: Brand Logo (Aequlvion Clinic) -->
                 <a href="/" class="flex items-center gap-2.5 group shrink-0">
-                    <div class="w-10 h-10 xl:w-11 xl:h-11 rounded-2xl bg-navy-900 flex items-center justify-center text-white shadow-lg shadow-navy-950/20 group-hover:scale-105 transition-transform duration-300 border border-gold-500/30">
+                    <div class="w-10 h-10 rounded-2xl bg-navy-900 flex items-center justify-center text-white shadow-lg shadow-navy-950/20 group-hover:scale-105 transition-transform duration-300 border border-gold-500/30">
                         <i class="fa-solid fa-hospital-user text-gold-400 text-lg"></i>
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-lg xl:text-2xl font-display font-black tracking-tight text-navy-950">
+                            <span class="text-lg sm:text-xl font-display font-black tracking-tight text-navy-950">
                                 AEQULVION
                             </span>
                             <span class="hidden sm:inline-block text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md bg-gold-50 text-gold-700 border border-gold-300">
                                 CLINIC
                             </span>
                         </div>
-                        <span class="hidden xl:block text-[10px] text-slate-400 -mt-1 font-bold tracking-wider uppercase">
+                        <span class="hidden 2xl:block text-[10px] text-slate-400 -mt-1 font-bold tracking-wider uppercase">
                             Multi-Specialty & EMR Platform
                         </span>
                     </div>
                 </a>
 
-                <!-- Mobile Theme + Hamburger -->
+                <!-- Mobile Hamburger -->
                 <div class="lg:hidden flex items-center gap-2">
-                    <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode" class="theme-toggle-btn flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 text-navy-900 hover:bg-navy-100 border border-slate-200 transition">
-                        <i class="fa-solid fa-moon text-sm theme-icon"></i>
-                    </button>
+                    <a href="/book" class="px-3 py-1.5 text-[11px] font-black text-white bg-gradient-to-r from-gold-600 to-amber-600 rounded-xl shadow">
+                        Book OPD
+                    </a>
                     <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hover:bg-navy-100 transition">
                         <i class="fa-solid fa-bars text-sm" id="hamburgerIcon"></i>
                     </button>
                 </div>
 
-                <!-- Desktop Navigation Menu (Compact for Laptop & Desktop, Zero Overflow) -->
-                <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[11px] xl:text-xs font-bold min-w-0">
-                    <a href="/#about" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-navy-900 text-white hover:bg-blue-900 border border-navy-700/80 shadow-sm transition-all flex items-center gap-1 shrink-0">
+                <!-- Center Navigation Menu (Cleanly Spaced, Zero Overlap) -->
+                <nav class="hidden lg:flex items-center justify-center gap-1.5 xl:gap-2 text-[11px] xl:text-xs font-bold flex-1 min-w-0 px-2">
+                    <a href="/#about" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-navy-900 text-white hover:bg-blue-900 border border-navy-700/80 shadow-sm transition-all flex items-center gap-1 shrink-0 whitespace-nowrap">
                         <i class="fa-solid fa-circle-info text-gold-400"></i> <span>About</span>
                     </a>
-                    <a href="/#specialties" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm transition-all flex items-center gap-1 shrink-0">
+                    <a href="/#specialties" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm transition-all flex items-center gap-1 shrink-0 whitespace-nowrap">
                         <i class="fa-solid fa-stethoscope text-blue-600"></i> <span>Specialties</span>
                     </a>
-                    <a href="/#doctors" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm transition-all flex items-center gap-1 shrink-0">
+                    <a href="/#doctors" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-navy-950 hover:bg-navy-50 border border-slate-200 shadow-sm transition-all flex items-center gap-1 shrink-0 whitespace-nowrap">
                         <i class="fa-solid fa-user-doctor text-indigo-600"></i> <span>Doctors</span>
                     </a>
-                    <a href="/reschedule-portal" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-teal-50 text-teal-900 hover:bg-teal-100 border border-teal-200 shadow-sm transition-all flex items-center gap-1 shrink-0">
+                    <a href="/reschedule-portal" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-teal-50 text-teal-900 hover:bg-teal-100 border border-teal-200 shadow-sm transition-all flex items-center gap-1 shrink-0 whitespace-nowrap">
                         <i class="fa-solid fa-calendar-check text-teal-600"></i> <span>Reschedule</span>
                     </a>
                     {% if current_user %}
-                        {% if current_user.role in ['doctor'] %}
-                        <a href="/doctor/{{ current_user.doctor_id or '' }}" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        {% if current_user.role == 'doctor' %}
+                        <a href="/doctor/{{ current_user.doctor_id or '' }}" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-stethoscope text-indigo-600"></i> <span>Doctor Desk</span>
                         </a>
                         {% endif %}
                         {% if current_user.role in ['receptionist', 'admin'] %}
-                        <a href="/reception" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/reception" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-bell-concierge text-amber-600"></i> <span>Reception</span>
                         </a>
-                        <a href="/tv" class="hidden xl:flex px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200 shadow-sm items-center gap-1 transition-all shrink-0">
+                        <a href="/tv" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-tv text-sky-600"></i> <span>TV</span>
                         </a>
                         {% endif %}
                         {% if current_user.role in ['pharmacist', 'admin'] %}
-                        <a href="/pharmacy" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/pharmacy" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-capsules text-emerald-600"></i> <span>Pharmacy</span>
                         </a>
                         {% endif %}
                         {% if current_user.role == 'admin' %}
-                        <a href="/admin" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-purple-50 text-purple-900 hover:bg-purple-100 border border-purple-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/admin" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-purple-50 text-purple-900 hover:bg-purple-100 border border-purple-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-gauge-high text-purple-600"></i> <span>Admin</span>
                         </a>
-                        <a href="/admin/finance" class="hidden xl:flex px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-200 shadow-sm items-center gap-1 transition-all shrink-0">
+                        <a href="/admin/finance" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-indian-rupee-sign text-rose-600"></i> <span>Finance</span>
                         </a>
                         {% endif %}
                     {% else %}
-                        <a href="/doctor" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/doctor" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-stethoscope text-indigo-500"></i> <span>Doctor</span>
                         </a>
-                        <a href="/reception" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/reception" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-bell-concierge text-amber-500"></i> <span>Reception</span>
                         </a>
-                        <a href="/admin" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0">
+                        <a href="/admin" class="px-2.5 xl:px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-navy-950 hover:bg-slate-50 border border-slate-200 shadow-sm flex items-center gap-1 transition-all shrink-0 whitespace-nowrap">
                             <i class="fa-solid fa-shield-halved text-purple-500"></i> <span>Admin</span>
                         </a>
                     {% endif %}
+                    <a href="/book" class="px-3 py-1.5 text-[11px] xl:text-xs font-black text-white bg-gradient-to-r from-gold-600 via-amber-600 to-gold-700 hover:from-gold-500 hover:to-amber-500 rounded-xl shadow-md transition flex items-center gap-1 shrink-0 whitespace-nowrap">
+                        <i class="fa-solid fa-calendar-plus text-xs"></i> <span>Book OPD</span>
+                    </a>
                 </nav>
 
-                <!-- Right Action Buttons -->
-                <div class="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
-                    <!-- Quick Book OPD Button -->
-                    <a href="/book" class="inline-flex items-center gap-1.5 px-3 py-1.5 xl:px-3.5 xl:py-2 text-[11px] xl:text-xs font-black text-white bg-gradient-to-r from-gold-600 via-amber-600 to-gold-700 hover:from-gold-500 hover:to-amber-500 rounded-xl shadow-md transition">
-                        <i class="fa-solid fa-calendar-plus text-xs"></i>
-                        <span>Book OPD</span>
-                    </a>
-
-                    <!-- Dark / Light Mode Toggle -->
-                    <button type="button" onclick="toggleTheme()" title="Switch Dark / Light Mode" class="theme-toggle-btn inline-flex items-center gap-1 px-2.5 py-1.5 xl:px-3 xl:py-2 text-[11px] xl:text-xs font-extrabold text-navy-950 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl shadow-sm transition">
-                        <i class="fa-solid fa-moon text-indigo-600 theme-icon"></i>
-                        <span class="hidden xl:inline theme-label">Dark</span>
-                    </button>
-
-                    <!-- WhatsApp Simulator Pill -->
-                    <button type="button" onclick="toggleWhatsAppSimulator()" title="WhatsApp Bot" class="inline-flex items-center gap-1 px-2.5 py-1.5 xl:px-3 xl:py-2 text-[11px] xl:text-xs font-extrabold text-emerald-800 bg-emerald-50 rounded-xl hover:bg-emerald-100 border border-emerald-200 shadow-sm transition">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    </button>
-
-                    <!-- User Account / Login & Sign Up Buttons -->
+                <!-- Far Right: Sign In / Sign Up OR Logged-In Staff Name (4 Roles Only) -->
+                <div class="hidden lg:flex items-center gap-1.5 shrink-0">
                     {% if current_user %}
                     <div class="relative group">
-                        <button class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] xl:text-xs font-extrabold text-navy-900 bg-gold-50 rounded-xl hover:bg-gold-100 border border-gold-300 shadow-sm transition">
-                            <div class="w-5 h-5 rounded-md bg-navy-900 text-gold-400 flex items-center justify-center text-[10px] font-black">
+                        <button class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-extrabold text-navy-900 bg-gold-50 rounded-xl hover:bg-gold-100 border border-gold-300 shadow-sm transition whitespace-nowrap">
+                            <div class="w-6 h-6 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-[10px] font-black">
                                 {{ current_user.name[0] }}
                             </div>
-                            <span class="hidden xl:inline">{{ current_user.name.split(' ')[0] }}</span>
+                            <span>{{ current_user.name }}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded-md font-black uppercase
+                                {% if current_user.role == 'admin' %}bg-purple-100 text-purple-700
+                                {% elif current_user.role == 'doctor' %}bg-teal-100 text-teal-700
+                                {% elif current_user.role == 'receptionist' %}bg-amber-100 text-amber-700
+                                {% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                                {{ current_user.role }}
+                            </span>
                         </button>
-                        <div class="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl hidden group-hover:block z-50 overflow-hidden">
+                        <div class="absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl hidden group-hover:block z-50 overflow-hidden">
                             <div class="p-3 border-b border-slate-100 bg-slate-50">
                                 <div class="font-bold text-xs text-navy-950">{{ current_user.name }}</div>
-                                <div class="text-[10px] text-slate-500 font-mono">@{{ current_user.username }} ({{ current_user.role }})</div>
+                                <div class="text-[10px] text-slate-500 font-mono">@{{ current_user.username }} • {{ current_user.role|upper }}</div>
                             </div>
                             <a href="/logout" class="flex items-center gap-2 px-3 py-2.5 text-xs text-rose-600 font-bold hover:bg-rose-50 transition">
                                 <i class="fa-solid fa-right-from-bracket"></i> Sign Out
@@ -290,20 +281,33 @@
                         </div>
                     </div>
                     {% else %}
-                    <div class="flex items-center gap-1">
-                        <a href="/login" class="inline-flex items-center gap-1 px-2.5 py-1.5 xl:py-2 text-[11px] xl:text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-arrow-right-to-bracket text-slate-500"></i> <span>Sign In</span>
-                        </a>
-                        <a href="/signup" class="hidden xl:inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-navy-950 bg-gold-100 hover:bg-gold-200 border border-gold-300 rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-user-plus text-gold-700"></i> <span>Sign Up</span>
-                        </a>
-                    </div>
+                    <a href="/login" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-arrow-right-to-bracket text-slate-500"></i> <span>Sign In</span>
+                    </a>
+                    <a href="/signup" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-navy-950 bg-gold-100 hover:bg-gold-200 border border-gold-300 rounded-xl transition shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-user-plus text-gold-700"></i> <span>Sign Up</span>
+                    </a>
                     {% endif %}
                 </div>
 
             </div>
         </div>
     </header>
+
+    <!-- Fixed Corner Boxes Below Header Right: Dark/Light Mode + WhatsApp Bot -->
+    <div class="fixed top-28 right-3 z-40 flex flex-col gap-2">
+        <button type="button" onclick="toggleTheme()" title="Switch Dark / Light Mode"
+                class="theme-toggle-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md text-navy-950 border border-slate-200 shadow-lg hover:shadow-xl transition text-xs font-extrabold">
+            <i class="fa-solid fa-moon text-indigo-600 theme-icon"></i>
+            <span class="hidden sm:inline theme-label">Dark</span>
+        </button>
+        <button type="button" onclick="toggleWhatsAppSimulator()" title="WhatsApp Clinic Assistant"
+                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 shadow-lg hover:shadow-xl transition text-xs font-extrabold">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span class="hidden sm:inline">WhatsApp</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
+        </button>
+    </div>
 
     <!-- Mobile Menu Overlay -->
     <div id="mobileMenu" class="hidden lg:hidden fixed inset-0 z-30 bg-navy-950/95 backdrop-blur-xl pt-20 px-6 pb-8 overflow-y-auto">

@@ -7,8 +7,8 @@
 <!-- ================= BACKGROUND 3D SCROLL-FOLLOWING STETHOSCOPE ================= -->
 <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true" style="perspective: 1200px;">
     <div id="bg3DStethoscope"
-         class="absolute right-2 sm:right-8 lg:right-12 top-20 w-52 sm:w-72 lg:w-80 opacity-20 dark:opacity-25 transition-transform duration-150 ease-out will-change-transform filter drop-shadow-[0_25px_35px_rgba(11,29,51,0.45)]"
-         style="transform: translate3d(0, 0, 0) rotateX(8deg) rotateY(-12deg) rotateZ(-8deg);">
+         class="absolute left-1/2 top-24 w-64 sm:w-80 lg:w-96 opacity-15 dark:opacity-25 transition-transform duration-150 ease-out will-change-transform filter drop-shadow-[0_25px_35px_rgba(11,29,51,0.45)]"
+         style="transform: translate3d(-50%, 0, 0) rotateX(8deg) rotateY(-12deg) rotateZ(-8deg);">
         <svg viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
             <defs>
                 <linearGradient id="bgChrome" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -226,7 +226,7 @@
             const rotY = -12 + Math.sin(progress * Math.PI) * 22;
             const rotX = 8 - progress * 14;
 
-            stetho.style.transform = `translate3d(${swingX}px, ${travelY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+            stetho.style.transform = `translate3d(calc(-50% + ${swingX}px), ${travelY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
             ticking = false;
         }
 

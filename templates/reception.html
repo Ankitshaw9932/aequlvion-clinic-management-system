@@ -25,27 +25,81 @@
         </div>
     </div>
 
-    <!-- Filters & Search Bar -->
-    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
-        <!-- Date Selector -->
-        <form method="GET" action="/reception" class="flex items-center gap-2">
-            <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Date:</label>
-            <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-xs text-slate-900 focus:ring-1 focus:ring-blue-500">
-        </form>
-
-        <!-- Search Input -->
-        <form method="GET" action="/reception" class="flex items-center gap-2 flex-1 max-w-md">
-            <div class="relative w-full">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="{{ search_query }}" placeholder="Search Phone, Token #, UHID, or Name..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+    <!-- Reception Overview & Daily Cashier Summary -->
+    {% set ns = namespace(arrived=0, completed=0, pending_due=0, collected=0) %}
+    {% for appt in appointments %}
+        {% if appt.status == 'ARRIVED' %}{% set ns.arrived = ns.arrived + 1 %}{% endif %}
+        {% if appt.status == 'COMPLETED' %}{% set ns.completed = ns.completed + 1 %}{% endif %}
+        {% if appt.balance_due > 0 %}
+            {% set ns.pending_due = ns.pending_due + appt.balance_due %}
+        {% else %}
+            {% set ns.collected = ns.collected + (appt.total_fee - appt.advance_paid) %}
+        {% endif %}
+    {% endfor %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Scheduled Today</span>
+            <div class="flex items-center justify-between mt-1">
+                <strong class="text-2xl font-black text-navy-950">{{ appointments|length }}</strong>
+                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-day"></i></span>
             </div>
-            <button type="submit" class="px-4 py-2.5 bg-slate-900 text-white font-black text-xs rounded-xl hover:bg-slate-800 transition">
-                Search
-            </button>
-            {% if search_query %}
-            <a href="/reception" class="px-3 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition">Reset</a>
-            {% endif %}
-        </form>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Checked-In / Waiting</span>
+            <div class="flex items-center justify-between mt-1">
+                <strong class="text-2xl font-black text-amber-600">{{ ns.arrived }}</strong>
+                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs"><i class="fa-solid fa-user-check"></i></span>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">90% Balance Pending</span>
+            <div class="flex items-center justify-between mt-1">
+                <strong class="text-2xl font-black text-rose-600">₹{{ "%.0f"|format(ns.pending_due) }}</strong>
+                <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Counter Collected</span>
+            <div class="flex items-center justify-between mt-1">
+                <strong class="text-2xl font-black text-emerald-600">₹{{ "%.0f"|format(ns.collected) }}</strong>
+                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm mb-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <!-- Date Selector -->
+            <form method="GET" action="/reception" class="flex items-center gap-2">
+                <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Date:</label>
+                <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()" class="px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-xs text-slate-900 focus:ring-1 focus:ring-blue-500">
+            </form>
+
+            <!-- Search Input -->
+            <form method="GET" action="/reception" class="flex items-center gap-2 flex-1 max-w-md">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search Phone, Token #, UHID, or Name..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <button type="submit" class="px-4 py-2.5 bg-slate-900 text-white font-black text-xs rounded-xl hover:bg-slate-800 transition">
+                    Search
+                </button>
+                {% if search_query %}
+                <a href="/reception" class="px-3 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-200 transition">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100 text-xs font-bold">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">Quick Filter:</span>
+            <button type="button" onclick="filterReceptionRows('ALL', this)" class="rec-filter-btn px-3 py-1 rounded-lg bg-navy-900 text-white shrink-0">All ({{ appointments|length }})</button>
+            <button type="button" onclick="filterReceptionRows('CONFIRMED', this)" class="rec-filter-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Pending Check-In</button>
+            <button type="button" onclick="filterReceptionRows('ARRIVED', this)" class="rec-filter-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Arrived</button>
+            <button type="button" onclick="filterReceptionRows('DUE', this)" class="rec-filter-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Balance Due</button>
+            <button type="button" onclick="filterReceptionRows('COMPLETED', this)" class="rec-filter-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Completed</button>
+        </div>
     </div>
 
     <!-- Appointments Table Card -->
@@ -72,7 +126,7 @@
                 <tbody class="divide-y divide-slate-100 bg-white">
                     {% if appointments %}
                         {% for appt in appointments %}
-                        <tr class="hover:bg-slate-50/80 transition">
+                        <tr class="rec-row hover:bg-slate-50/80 transition" data-status="{{ appt.status }}" data-due="{{ appt.balance_due }}">
                             <!-- Token & Time -->
                             <td class="py-4 px-5 whitespace-nowrap">
                                 <span class="font-mono text-sm font-black px-3 py-1 rounded-xl bg-slate-900 text-white inline-block shadow-sm">
@@ -363,5 +417,24 @@
             console.error(err);
         }
     });
+    function filterReceptionRows(mode, btn) {
+        document.querySelectorAll('.rec-filter-btn').forEach(b => {
+            b.classList.remove('bg-navy-900', 'text-white');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        btn.classList.add('bg-navy-900', 'text-white');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+
+        document.querySelectorAll('.rec-row').forEach(row => {
+            const st = (row.dataset.status || '').toUpperCase();
+            const due = parseFloat(row.dataset.due || '0');
+            let show = true;
+            if (mode === 'CONFIRMED') show = (st === 'CONFIRMED');
+            else if (mode === 'ARRIVED') show = (st === 'ARRIVED');
+            else if (mode === 'COMPLETED') show = (st === 'COMPLETED');
+            else if (mode === 'DUE') show = (due > 0);
+            row.classList.toggle('hidden', !show);
+        });
+    }
 </script>
 {% endblock %}

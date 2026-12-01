@@ -6,7 +6,7 @@
 <div class="max-w-[1650px] mx-auto px-4 sm:px-6 py-6">
 
     <!-- Premium Luxury Header -->
-    <div class="luxury-gradient text-white rounded-3xl p-5 sm:p-7 mb-6 shadow-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+    <div class="navy-card text-white rounded-3xl p-5 sm:p-7 mb-6 shadow-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
         <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-800 border-2 border-teal-400/40 shrink-0 shadow-lg shadow-teal-500/20">
                 {% if doctor.avatar_url %}
@@ -54,18 +54,31 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Today's Live OPD Queue -->
-        <div class="lg:col-span-4 bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[780px]">
+        <div class="lg:col-span-4 bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden flex flex-col max-h-[460px] lg:max-h-none lg:h-[780px]">
             <!-- Header -->
-            <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-users text-blue-600"></i> Today's OPD Patient Queue
-                    </h3>
-                    <span class="text-[11px] text-slate-400">Click a patient to load their EMR</span>
+            <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-users text-blue-600"></i> Today's OPD Queue
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Click a patient to load EMR</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectNextWaitingPatient()" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-gold-600 text-white text-[11px] font-black transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-forward-step text-gold-400"></i> Next
+                        </button>
+                        <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black" id="queueCount">
+                            {{ queue|length }}
+                        </span>
+                    </div>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black" id="queueCount">
-                    {{ queue|length }} Total
-                </span>
+                <!-- Queue Status Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto text-[11px] font-bold">
+                    <button type="button" onclick="filterDoctorQueue('ALL', this)" class="q-filter-btn px-2.5 py-1 rounded-lg bg-navy-900 text-white shrink-0">All</button>
+                    <button type="button" onclick="filterDoctorQueue('WAITING', this)" class="q-filter-btn px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 shrink-0">Waiting</button>
+                    <button type="button" onclick="filterDoctorQueue('COMPLETED', this)" class="q-filter-btn px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 shrink-0">Done</button>
+                </div>
             </div>
 
             <!-- Scrollable Queue -->
@@ -532,6 +545,36 @@
                 saveAndPrintBtn.disabled = false;
             }
         });
+    }
+    function filterDoctorQueue(mode, btn) {
+        document.querySelectorAll('.q-filter-btn').forEach(b => {
+            b.classList.remove('bg-navy-900', 'text-white');
+            b.classList.add('bg-slate-200', 'text-slate-700');
+        });
+        btn.classList.add('bg-navy-900', 'text-white');
+        btn.classList.remove('bg-slate-200', 'text-slate-700');
+
+        let shown = 0;
+        document.querySelectorAll('.queue-item').forEach(item => {
+            const st = (item.dataset.status || '').toUpperCase();
+            let show = true;
+            if (mode === 'WAITING') show = (st !== 'COMPLETED');
+            if (mode === 'COMPLETED') show = (st === 'COMPLETED');
+            item.classList.toggle('hidden', !show);
+            if (show) shown++;
+        });
+        const qc = document.getElementById('queueCount');
+        if (qc) qc.textContent = shown;
+    }
+
+    function selectNextWaitingPatient() {
+        const items = Array.from(document.querySelectorAll('.queue-item'));
+        const nextWaiting = items.find(i => (i.dataset.status || '').toUpperCase() === 'ARRIVED')
+                         || items.find(i => (i.dataset.status || '').toUpperCase() !== 'COMPLETED');
+        if (nextWaiting) {
+            nextWaiting.click();
+            nextWaiting.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 </script>
 {% endblock %}

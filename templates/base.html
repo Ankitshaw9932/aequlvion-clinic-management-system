@@ -21,7 +21,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <script>
+        (function() {
+            if (localStorage.getItem('aeq_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        })();
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -64,6 +70,43 @@
             background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
+        }
+        html.dark body {
+            background-color: #061324 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark .glass-nav {
+            background: rgba(11, 29, 51, 0.92) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+        html.dark .bg-white {
+            background-color: #0b1d33 !important;
+            color: #f1f5f9;
+        }
+        html.dark .bg-slate-50, html.dark .bg-\[\#f8fafc\] {
+            background-color: #0f2542 !important;
+        }
+        html.dark .bg-slate-100 {
+            background-color: #163257 !important;
+        }
+        html.dark .border-slate-200, html.dark .border-slate-300, html.dark .border-slate-100 {
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        html.dark .text-navy-950, html.dark .text-navy-900 {
+            color: #f8fafc !important;
+        }
+        html.dark .text-slate-800, html.dark .text-slate-700 {
+            color: #e2e8f0 !important;
+        }
+        html.dark .text-slate-600, html.dark .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        html.dark input:not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f2542 !important;
+            color: #f8fafc !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
         }
     </style>
 </head>
@@ -110,10 +153,15 @@
                     </div>
                 </a>
 
-                <!-- Mobile Hamburger -->
-                <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-navy-100 transition">
-                    <i class="fa-solid fa-bars text-sm" id="hamburgerIcon"></i>
-                </button>
+                <!-- Mobile Theme + Hamburger -->
+                <div class="lg:hidden flex items-center gap-2">
+                    <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode" class="theme-toggle-btn flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-navy-900 hover:bg-navy-100 border border-slate-200 transition">
+                        <i class="fa-solid fa-moon text-sm theme-icon"></i>
+                    </button>
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-navy-100 transition">
+                        <i class="fa-solid fa-bars text-sm" id="hamburgerIcon"></i>
+                    </button>
+                </div>
 
                 <!-- Desktop Navigation Menu (Modernized Deep Blue Pill Buttons) -->
                 <nav class="hidden lg:flex items-center gap-2 text-xs font-bold">
@@ -177,6 +225,12 @@
                         <span>Book OPD</span>
                         <span class="text-[9px] bg-black/20 px-1.5 py-0.2 rounded font-bold">10% Lock</span>
                     </a>
+
+                    <!-- Dark / Light Mode Toggle -->
+                    <button type="button" onclick="toggleTheme()" title="Switch Dark / Light Mode" class="theme-toggle-btn hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold text-navy-950 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-moon text-indigo-600 theme-icon"></i>
+                        <span class="hidden xl:inline theme-label">Dark</span>
+                    </button>
 
                     <!-- WhatsApp Simulator Pill -->
                     <button type="button" onclick="toggleWhatsAppSimulator()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold text-emerald-800 bg-emerald-50 rounded-xl hover:bg-emerald-100 border border-emerald-200 shadow-sm transition">
@@ -601,6 +655,27 @@ Commands:
         document.getElementById('waInputText')?.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') sendWhatsAppUserMessage();
         });
+
+        // Dark / Light Mode Toggle
+        function syncThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('.theme-icon').forEach(ic => {
+                ic.classList.toggle('fa-moon', !isDark);
+                ic.classList.toggle('fa-sun', isDark);
+                ic.classList.toggle('text-indigo-600', !isDark);
+                ic.classList.toggle('text-gold-400', isDark);
+            });
+            document.querySelectorAll('.theme-label').forEach(lb => {
+                lb.textContent = isDark ? 'Light' : 'Dark';
+            });
+        }
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('aeq_theme', isDark ? 'dark' : 'light');
+            syncThemeIcons();
+        }
+        syncThemeIcons();
     </script>
 
     {% block scripts %}{% endblock %}

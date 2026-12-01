@@ -6,7 +6,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- Admin Header -->
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2 border border-indigo-200">
                 <i class="fa-solid fa-chart-line"></i> Operations & Administration
@@ -15,9 +15,30 @@
             <p class="text-sm text-slate-500 mt-1">Configure specialist doctors, fees, and review revenue metrics.</p>
         </div>
 
-        <button onclick="document.getElementById('addDoctorModal').classList.remove('hidden')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-2">
-            <i class="fa-solid fa-user-plus"></i> Add New Doctor
-        </button>
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="document.getElementById('clinicSettingsModal').classList.remove('hidden')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-200 transition flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-indigo-600"></i> Clinic Settings
+            </button>
+            <button onclick="document.getElementById('addDoctorModal').classList.remove('hidden')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Add New Doctor
+            </button>
+        </div>
+    </div>
+
+    <!-- Responsive Admin Module Sub-Navigation -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
+        <a href="/admin" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold shrink-0 flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-user-doctor text-gold-400"></i> Doctors & Overview
+        </a>
+        <a href="/admin/analytics" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shrink-0 flex items-center gap-2 transition">
+            <i class="fa-solid fa-chart-pie text-rose-500"></i> Revenue Analytics
+        </a>
+        <a href="/admin/users" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shrink-0 flex items-center gap-2 transition">
+            <i class="fa-solid fa-users-gear text-purple-600"></i> Staff Management
+        </a>
+        <a href="/admin/finance" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shrink-0 flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Finance & Reports
+        </a>
     </div>
 
     <!-- 4 High-Tech Financial & Operational Metric Cards (Modern Luxury Design) -->
@@ -270,4 +291,63 @@
         </form>
     </div>
 </div>
+
+<!-- Clinic Settings Modal -->
+<div id="clinicSettingsModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+        <button onclick="document.getElementById('clinicSettingsModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h3 class="text-xl font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-indigo-600"></i> Clinic Settings
+        </h3>
+        <p class="text-xs text-slate-500 mb-5">Configure clinic profile, UPI billing, and appointment policies.</p>
+
+        <form onsubmit="saveClinicSettings(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Clinic Name</label>
+                    <input type="text" id="cfgClinicName" value="Aequlvion Clinic" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Emergency Hotline</label>
+                    <input type="text" id="cfgPhone" value="+91 98765 43210" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Clinic Address</label>
+                <input type="text" id="cfgAddress" value="14/2 Health Avenue, Lucknow, UP" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">UPI ID</label>
+                    <input type="text" id="cfgUpi" value="{{ CLINIC_UPI_ID }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Advance Slot Lock (%)</label>
+                    <input type="number" id="cfgAdvancePct" value="10" min="5" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                </div>
+            </div>
+            <div id="cfgSavedBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> Clinic configuration saved!
+            </div>
+            <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-gold-600 text-white font-extrabold text-xs rounded-xl shadow-md transition">
+                Save Clinic Settings
+            </button>
+        </form>
+    </div>
+</div>
+<script>
+function saveClinicSettings(e) {
+    e.preventDefault();
+    localStorage.setItem('aeq_clinic_settings', JSON.stringify({
+        name: document.getElementById('cfgClinicName').value,
+        phone: document.getElementById('cfgPhone').value,
+        address: document.getElementById('cfgAddress').value,
+        upi: document.getElementById('cfgUpi').value,
+        advancePct: document.getElementById('cfgAdvancePct').value
+    }));
+    document.getElementById('cfgSavedBanner').classList.remove('hidden');
+}
+</script>
 {% endblock %}
